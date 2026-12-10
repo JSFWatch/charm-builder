@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Italian charm bracelet builder</title>
+<meta name="claude:search" content="An interactive Italian charm bracelet builder for a jewelry shop. Shoppers pick a silver, gold or two-tone base, then drag or tap charms into the bracelet's links and drag links to reorder them, which sit on a navy velvet tray. A ruler under the tray shows the bracelet length and fit as charms and links are added, with women's and men's size bands, and wrist-size buttons that say how many charms are needed. Similar to a custom charm bracelet designer or a link-by-link configurator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a jeweler's counter, quiet and precise, few hues.
+   IDEA: the bracelet laid flat on a navy velvet tray, a brass jeweler's ruler under it.
+   PICTURE: the live bracelet strip; every link is a real charm photo or a drawn base link.
+   COLOUR and TYPE: JSF navy #13305B / #0E2445, gold #C6A15B, ivory #FCFAF6, cream #F3ECDD; Playfair Display + Archivo.
+   LAYOUT: base pick, then a sticky tray + ruler, then charm drawer beside the build summary. */
+:root{color-scheme:light dark;--bg:light-dark(#FCFAF6,#0B1A30);--card:light-dark(#fff,#12243F);--cream:light-dark(#F3ECDD,#182C4B);--ink:light-dark(#0E2445,#F3ECDD);--soft:light-dark(#5A6679,#A9B4C6);--line:light-dark(#E4DCCB,#28406A);--navy:#13305B;--deep:#0E2445;--gold:#C6A15B;--goldink:light-dark(#8A6A2C,#D9B978)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,.slot:focus-visible,.tile:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset=".45" stop-color="#c9ced6"/><stop offset=".6" stop-color="#aab1bb"/><stop offset="1" stop-color="#eef0f3"/></linearGradient>
+  <linearGradient id="gsf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f4f7"/><stop offset=".5" stop-color="#cfd4db"/><stop offset="1" stop-color="#e7eaee"/></linearGradient>
+  <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeab6"/><stop offset=".45" stop-color="#d7b363"/><stop offset=".62" stop-color="#b8903f"/><stop offset="1" stop-color="#f3dc98"/></linearGradient>
+  <linearGradient id="ggf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a4"/><stop offset=".5" stop-color="#d9b866"/><stop offset="1" stop-color="#efd58c"/></linearGradient>
+  <symbol id="link-s" viewBox="0 0 106 100"><rect x="1" y="22" width="104" height="56" rx="3" fill="#9aa2ad"/><rect x="7" y="5" width="92" height="15" rx="3" fill="url(#gs)"/><rect x="7" y="80" width="92" height="15" rx="3" fill="url(#gs)"/><rect x="10" y="18" width="86" height="64" rx="2" fill="url(#gsf)"/><path d="M14 24h78" stroke="#fff" stroke-opacity=".7" stroke-width="2"/></symbol>
+  <symbol id="link-g" viewBox="0 0 106 100"><rect x="1" y="22" width="104" height="56" rx="3" fill="#a98436"/><rect x="7" y="5" width="92" height="15" rx="3" fill="url(#gg)"/><rect x="7" y="80" width="92" height="15" rx="3" fill="url(#gg)"/><rect x="10" y="18" width="86" height="64" rx="2" fill="url(#ggf)"/><path d="M14 24h78" stroke="#fff6d8" stroke-opacity=".8" stroke-width="2"/></symbol>
+  <symbol id="link-m" viewBox="0 0 106 100"><rect x="1" y="22" width="104" height="56" rx="3" fill="#a98436"/><rect x="7" y="5" width="92" height="15" rx="3" fill="url(#gg)"/><rect x="7" y="80" width="92" height="15" rx="3" fill="url(#gg)"/><rect x="10" y="18" width="86" height="64" rx="2" fill="url(#gsf)"/><path d="M14 24h78" stroke="#fff" stroke-opacity=".7" stroke-width="2"/></symbol>
+ </defs>
+</svg>
+
+<style>
+.top{padding:14px 0 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 32px;align-items:end}
+.brand{font-size:13px;color:var(--goldink);font-weight:600;margin-bottom:8px}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.top p{margin:8px 0 0;color:var(--soft);max-width:60ch}
+.proto{display:inline-block;margin-left:6px;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--cream);color:var(--soft);font-family:Archivo,sans-serif;font-weight:500;vertical-align:middle}
+.bases{display:flex;gap:10px;flex-wrap:wrap}
+.base{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);min-height:52px}
+.base svg{width:40px;height:38px}
+.base b{display:block;font-weight:600;font-size:15px;line-height:1.2}.base small{color:var(--soft);font-size:13px}
+.base[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+@media(max-width:760px){.top{grid-template-columns:1fr}.base{flex:1 1 30%;padding-right:10px}.base small{display:none}}
+</style>
+<header class="wrap top">
+ <div>
+  <div class="brand">JSF Watch Co.</div>
+  <h1>Build your Italian charm bracelet</h1>
+  <p>Pick your base, then drag or tap charms into the links. Each link is 9 mm, and the ruler shows your size as you go.</p>
+ </div>
+ <div>
+  <div style="font-size:13px;color:var(--soft);margin-bottom:6px">1 · Base color</div>
+  <div class="bases" id="bases"></div>
+ </div>
+</header>
+
+<style>
+.stage{background:var(--bg);padding-bottom:10px}
+@media(min-width:701px) and (min-height:1050px){.stage{position:sticky;top:0;z-index:5;box-shadow:0 10px 18px -14px rgb(0 0 0/.35)}}
+.mini{position:fixed;top:0;left:0;right:0;z-index:15;display:flex;align-items:center;gap:10px;padding:8px max(4vw,12px);background:#0E2445;color:#FCFAF6;transform:translateY(-110%);transition:transform .25s;box-shadow:0 6px 14px rgb(0 0 0/.3)}
+.mini.on{transform:none}
+.mini.ready{box-shadow:0 0 0 3px rgb(233 207 143/.6),0 6px 14px rgb(0 0 0/.3)}
+.mini .ms span.over{outline:2px dashed #E9CF8F;outline-offset:-2px}.mini .ms span.ins-l{box-shadow:inset 3px 0 #E9CF8F}.mini .ms span.ins-r{box-shadow:inset -3px 0 #E9CF8F}
+.mini .ms{flex:1;overflow-x:auto;scrollbar-width:none;display:flex}.mini .ms::-webkit-scrollbar{display:none}
+.mini .ms span{flex:none;position:relative;height:24px;width:calc(25px * var(--span,1));overflow:hidden}
+.mini .ms svg,.mini .ms img{position:absolute;top:0;left:50%;transform:translateX(-50%);height:24px;max-width:none}.mini .ms svg{width:25px}
+.mini .ms img.dr{height:calc(24px / var(--drop))}
+.mini .mt{flex:none;text-align:right;font-size:13px;line-height:1.25}.mini .mt b{font-family:"Playfair Display",Georgia,serif;font-size:18px}
+.mini button{flex:none;min-height:36px;border:1px solid rgb(255 255 255/.3);background:none;color:inherit;border-radius:8px;padding:0 10px;font-size:13px}
+.tray{position:relative;border-radius:18px;background:radial-gradient(120% 140% at 50% 0%,#1d4277 0%,#13305B 45%,#0a1d38 100%);padding:28px 18px 26px;overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth;box-shadow:inset 0 2px 0 rgb(255 255 255/.06),inset 0 -12px 30px rgb(0 0 0/.35)}
+.tray::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(90deg,rgb(255 255 255/.012) 0 2px,transparent 2px 4px)}
+.strip{display:flex;width:max-content;margin:0 auto;filter:drop-shadow(0 6px 6px rgb(0 0 0/.45))}
+.slot{position:relative;flex:none;height:var(--h);width:calc(var(--w) * var(--span,1));border:0;padding:0;background:none;cursor:pointer;border-radius:4px}
+.slot svg{position:absolute;inset:0;width:100%;height:100%}
+.slot img{position:absolute;top:0;left:50%;height:calc(var(--h) / var(--drop,1));transform:translateX(-50%);pointer-events:none;max-width:none;border-radius:3px}
+.slot.sel::before{content:"";position:absolute;inset:-5px -2px;border:2px solid #E9CF8F;border-radius:7px;z-index:2;box-shadow:0 0 14px rgb(233 207 143/.55)}
+.slot.over::before{content:"";position:absolute;inset:-5px -2px;border:2px dashed #E9CF8F;border-radius:7px;z-index:2}
+
+.slot{cursor:grab;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.slot img,.tile img,.ghost img{-webkit-user-drag:none;user-select:none}
+.tile{touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.slot.lift{opacity:.22}
+.slot.ins-l::after,.slot.ins-r::after{content:"";position:absolute;top:-9px;bottom:-9px;width:4px;border-radius:2px;background:#E9CF8F;box-shadow:0 0 12px #E9CF8F;z-index:3}
+.slot.ins-l::after{left:-3px}.slot.ins-r::after{right:-3px}
+.tray.ready{box-shadow:inset 0 2px 0 rgb(255 255 255/.06),inset 0 -12px 30px rgb(0 0 0/.35),0 0 0 3px rgb(233 207 143/.55)}
+.ghost{position:fixed;left:0;top:0;z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;filter:drop-shadow(0 12px 14px rgb(0 0 0/.35))}
+.ghost .gi{height:56px;display:flex;align-items:flex-start;transform:scale(1.12)}
+.ghost .gl{font-size:12px;font-weight:600;background:#0E2445;color:#FCFAF6;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.ghost.rm .gi{opacity:.55;filter:grayscale(.7)}.ghost.rm .gl{background:#b3261e}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.slot.pop img,.slot.pop svg{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:translateX(-50%) scale(.6);opacity:.2}100%{transform:translateX(-50%) scale(1);opacity:1}}
+.slot.pop svg{animation:none}
+.num{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:rgb(243 236 221/.55)}
+.tray.drops{padding-bottom:calc(var(--h) * 2.4)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 2px 0}
+.hint{flex:1 1 260px;font-size:14px;color:var(--soft)}.hint b{color:var(--ink);font-weight:600}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--gold)}.btn:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+.btn.dark{background:var(--navy);color:#FCFAF6;border-color:var(--navy)}
+@media(max-width:600px){.tray{padding:22px 10px 24px;border-radius:14px}.btn{padding:0 11px}}
+</style>
+<section class="wrap stage" aria-label="Your bracelet">
+ <div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 2px 8px;gap:12px">
+  <div style="font-size:13px;color:var(--soft)">2 · Place charms</div>
+  <div style="font-size:13px;color:var(--soft)" id="count"></div>
+ </div>
+ <div class="tray" id="tray"><div class="strip" id="strip"></div></div>
+ <div class="bar">
+  <div class="hint" id="hint"></div>
+  <div class="btns" id="selbtns"></div>
+  <div class="btns">
+   <button class="btn" id="minus" title="Remove a plain link">− Link</button>
+   <button class="btn" id="plus" title="Add a plain link">+ Link</button>
+   <button class="btn" id="undo">Undo</button>
+  </div>
+ </div>
+
+<style>
+.meter{margin-top:10px;padding:12px 14px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.mhead{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between}
+.big{font-family:"Playfair Display",Georgia,serif;font-size:clamp(24px,3vw,30px);font-weight:600;white-space:nowrap}
+.big small{font-family:Archivo,sans-serif;font-size:14px;color:var(--soft);font-weight:500;margin-left:6px}
+.fit{font-size:14px;color:var(--soft)}.fit b{color:var(--ink);font-weight:600}
+.need{font-size:14px;padding:6px 10px;border-radius:8px;background:var(--cream)}
+.need b{font-weight:600}
+.ruler{position:relative;height:34px;margin:12px 0 4px;border-radius:6px;background:linear-gradient(#ead29a,#cfab5f 55%,#b8913f);box-shadow:inset 0 1px 0 #fff3cc,inset 0 -1px 0 #8a6a2c}
+.tk{position:absolute;bottom:0;width:1px;background:#4a3812}
+.tl{position:absolute;top:2px;font-size:11px;font-weight:600;color:#3a2a0b;transform:translateX(-50%)}
+.mk{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--navy);border-radius:2px;transition:left .3s;box-shadow:0 0 0 2px #FCFAF6}
+.tg{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed #b3261e}
+.bands{position:relative;height:52px;font-size:11.5px}
+.bandrow{position:absolute;left:0;right:0;height:22px}
+.band{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--cream);color:var(--soft);display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;border:1px solid var(--line)}
+.band.on{background:var(--navy);color:#FCFAF6;border-color:var(--navy)}
+.rowlab{position:absolute;left:0;font-size:11px;color:var(--soft)}
+.wtip{flex-basis:100%;font-size:12.5px}
+.sizes{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13px;color:var(--soft)}
+.chip{min-height:36px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-size:13.5px;font-weight:500;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#FCFAF6}
+@media(max-width:600px){.bands{height:50px}.meter{padding:10px 10px 8px}.sizes .lab{flex-basis:100%}}
+</style>
+ <div class="meter" id="meter">
+  <div class="mhead">
+   <div class="big" id="len"></div>
+   <div class="fit" id="fit"></div>
+  </div>
+  <div class="ruler" id="ruler"></div>
+  <div class="bands" id="bands"></div>
+  <div class="sizes"><span class="lab">Your wrist:</span><span id="sizes" style="display:contents"></span><span class="wtip">Measure snug at the wrist bone. We add ½" so it moves comfortably.</span></div>
+  <div class="sizes"><span class="lab">When a charm goes in, the plain link:</span><span id="keep" style="display:contents"></span></div>
+  <div class="need" id="need" hidden style="margin-top:8px"></div>
+ </div>
+</section>
+
+<style>
+.lower{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding-top:22px;padding-bottom:60px;align-items:start}
+@media(max-width:900px){.lower{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.dhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dhead h2{font-size:24px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card);min-height:38px;padding:0 14px;font-size:14px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--navy);color:#FCFAF6}
+.search{min-height:40px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font:16px Archivo,sans-serif;background:var(--card);color:var(--ink);width:180px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin}
+.cats .chip{flex:none}
+.spell{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 12px;padding:10px 12px;border-radius:10px;background:var(--cream);font-size:14px}
+.spell input::placeholder{text-transform:none}
+.spell input{min-height:40px;border:1.5px solid var(--line);border-radius:9px;padding:0 10px;font:16px Archivo,sans-serif;width:160px;background:var(--card);color:var(--ink);text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:12.5px;line-height:1.25;text-align:center;min-height:120px}
+.tile:hover{border-color:var(--gold);transform:translateY(-1px)}
+.tile .im{height:64px;display:flex;align-items:flex-start;justify-content:center}
+.tile img{height:52px;max-width:none}
+.tile.wide img{height:40px;margin-top:6px}.tile.dangle img{height:64px}
+.tag{position:absolute;top:5px;right:5px;font-size:10.5px;padding:1px 6px;border-radius:99px;background:var(--cream);color:var(--soft)}
+.empty{padding:30px;text-align:center;color:var(--soft)}
+</style>
+<main class="wrap lower">
+ <section class="panel" aria-label="Charms">
+  <div class="dhead">
+   <h2>3 · Choose charms</h2>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <div class="seg" role="group" aria-label="Charm finish"><button data-fin="g">Gold charms</button><button data-fin="s">Silver charms</button></div>
+    <input class="search" id="q" type="search" placeholder="Search charms" aria-label="Search charms">
+   </div>
+  </div>
+  <div class="cats" id="cats"></div>
+  <div class="spell" id="spell" hidden>
+   <span>Spell a name:</span><input id="word" maxlength="18" placeholder="e.g. MIA" aria-label="Word to spell">
+   <button class="btn dark" id="spellgo">Place letters</button>
+   <span style="color:var(--soft);font-size:13px">Starts at the selected link.</span>
+  </div>
+  <div class="grid" id="grid"></div>
+ </section>
+
+<style>
+.sum h2{font-size:22px;margin-bottom:10px}
+.line{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.line:first-of-type{border-top:0}
+.line img{height:30px;flex:none}.line .nm{flex:1}.line small{display:block;color:var(--soft);font-size:12px}
+.line .q{font-weight:600;white-space:nowrap}
+.tool{display:flex;gap:12px;align-items:center;margin-top:12px;padding:10px;border-radius:12px;background:var(--cream);font-size:13.5px}
+.tool img{height:64px;border-radius:6px;flex:none}
+.sumbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.note{font-size:12.5px;color:var(--soft);margin-top:10px}
+.lower aside{position:sticky;top:12px}
+@media(max-width:900px){.lower aside{position:static}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);opacity:0;background:var(--deep);color:#FCFAF6;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;transition:.25s;max-width:calc(100vw - 28px);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+ <aside class="panel sum" aria-label="Your build">
+  <h2>Your build</h2>
+  <div id="sum"></div>
+  <div class="tool"><img src="charms/sizing-tool.webp" alt="Italian charm bracelet sizing tool"><div><b>Sizing tool included</b><br>Every bracelet ships with a link tool, so swapping charms and spare links at home takes seconds.</div></div>
+  <div class="sumbtns">
+   <button class="btn" id="copy">Copy build list</button>
+   <button class="btn" id="clear">Clear charms</button>
+   <button class="btn" id="reset">Start over</button>
+  </div>
+  <p class="note">Pricing and ordering are coming soon. Copy your build list to save it, or send it to us at sales@jsfwatch.com.</p>
+ </aside>
+</main>
+<div class="mini" id="mini" aria-hidden="true"><div class="ms" id="ms"></div><div class="mt" id="mt"></div><button id="mtop" tabindex="-1">Edit</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+window.CATS=[{"k": "letters", "t": "Letters"}, {"k": "birth", "t": "Birthstones"}, {"k": "love", "t": "Love"}, {"k": "stones", "t": "Stones & pearls"}, {"k": "luck", "t": "Luck & faith"}, {"k": "words", "t": "Words"}, {"k": "sport", "t": "Sports"}, {"k": "food", "t": "Food & drink"}, {"k": "nature", "t": "Nature"}, {"k": "fun", "t": "Fun & flags"}, {"k": "special", "t": "Dangles & doubles"}];
+window.CHARMS=[{"name":"Letter A","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"94e93810268c.webp","sku":"JC-001-G"},"s":{"img":"ss_initial_A.webp","sku":"JC-001-S"}},"id":"c0"},{"name":"Letter B","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"5a9a2eb98979.webp","sku":"JC-002-G"},"s":{"img":"ss_initial_B.webp","sku":"JC-002-S"}},"id":"c1"},{"name":"Letter C","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"fbeebddeb1c2.webp","sku":"JC-003-G"},"s":{"img":"ss_initial_C.webp","sku":"JC-003-S"}},"id":"c2"},{"name":"Letter D","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"6c417876be81.webp","sku":"JC-004-G"},"s":{"img":"ss_initial_D.webp","sku":"JC-004-S"}},"id":"c3"},{"name":"Letter E","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"80cfbd523553.webp","sku":"JC-005-G"},"s":{"img":"ss_initial_E.webp","sku":"JC-005-S"}},"id":"c4"},{"name":"Letter F","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"6b02576e58ae.webp","sku":"JC-006-G"},"s":{"img":"ss_initial_F.webp","sku":"JC-006-S"}},"id":"c5"},{"name":"Letter G","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"609f19e157af.webp","sku":"JC-007-G"},"s":{"img":"ss_initial_G.webp","sku":"JC-007-S"}},"id":"c6"},{"name":"Letter H","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"f528a607b7ed.webp","sku":"JC-008-G"},"s":{"img":"ss_initial_H.webp","sku":"JC-008-S"}},"id":"c7"},{"name":"Letter I","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"f1ee370891ae.webp","sku":"JC-009-G"},"s":{"img":"ss_initial_I.webp","sku":"JC-009-S"}},"id":"c8"},{"name":"Letter J","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"6522be436c7e.webp","sku":"JC-010-G"},"s":{"img":"ss_initial_J.webp","sku":"JC-010-S"}},"id":"c9"},{"name":"Letter K","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"9ac9acf1d66a.webp","sku":"JC-011-G"},"s":{"img":"ss_initial_K.webp","sku":"JC-011-S"}},"id":"c10"},{"name":"Letter L","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"06557e2d6234.webp","sku":"JC-012-G"},"s":{"img":"ss_initial_L.webp","sku":"JC-012-S"}},"id":"c11"},{"name":"Letter M","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"19ddd124a2da.webp","sku":"JC-013-G"},"s":{"img":"ss_initial_M.webp","sku":"JC-013-S"}},"id":"c12"},{"name":"Letter N","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"97928d49dd99.webp","sku":"JC-014-G"},"s":{"img":"ss_initial_N.webp","sku":"JC-014-S"}},"id":"c13"},{"name":"Letter O","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"33fa01c53e7f.webp","sku":"JC-015-G"},"s":{"img":"ss_initial_O.webp","sku":"JC-015-S"}},"id":"c14"},{"name":"Letter P","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"c69996071ffc.webp","sku":"JC-016-G"},"s":{"img":"ss_initial_P.webp","sku":"JC-016-S"}},"id":"c15"},{"name":"Letter Q","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"69d45627d787.webp","sku":"JC-017-G"},"s":{"img":"ss_initial_Q.webp","sku":"JC-017-S"}},"id":"c16"},{"name":"Letter R","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"8e82666c3b3c.webp","sku":"JC-018-G"},"s":{"img":"ss_initial_R.webp","sku":"JC-018-S"}},"id":"c17"},{"name":"Letter S","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"be10a5ff57bd.webp","sku":"JC-019-G"},"s":{"img":"ss_initial_S.webp","sku":"JC-019-S"}},"id":"c18"},{"name":"Letter T","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"779358b7925a.webp","sku":"JC-020-G"},"s":{"img":"ss_initial_T.webp","sku":"JC-020-S"}},"id":"c19"},{"name":"Letter U","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"b5e78bbfa0bf.webp","sku":"JC-021-G"},"s":{"img":"ss_initial_U.webp","sku":"JC-021-S"}},"id":"c20"},{"name":"Letter V","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"5d1634ba7750.webp","sku":"JC-022-G"},"s":{"img":"ss_initial_V.webp","sku":"JC-022-S"}},"id":"c21"},{"name":"Letter W","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"1b0250c77de4.webp","sku":"JC-023-G"},"s":{"img":"ss_initial_W.webp","sku":"JC-023-S"}},"id":"c22"},{"name":"Letter X","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"7147576ff192.webp","sku":"JC-024-G"},"s":{"img":"ss_initial_X.webp","sku":"JC-024-S"}},"id":"c23"},{"name":"Letter Y","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"47500cf26e29.webp","sku":"JC-025-G"},"s":{"img":"ss_initial_Y.webp","sku":"JC-025-S"}},"id":"c24"},{"name":"Letter Z","cat":"letters","span":1,"drop":1,"f":{"g":{"img":"65db176988f6.webp","sku":"JC-026-G"},"s":{"img":"ss_initial_Z.webp","sku":"JC-026-S"}},"id":"c25"},{"name":"January birthstone","cat":"birth","span":1,"drop":1,"f":{"g":{"img":"3bbe16a232b5.webp","sku":"JC-027-G"},"s":{"img":"d08adf34a344.webp","sku":"JC-027-S"}},"id":"c26"},{"name":"February birthstone","cat":"birth","span":1,"drop":1,"f":{"g":{"img":"9eee006e70a2.webp","sku":"JC-028-G"},"s":{"img":"c1decf55e2dd.webp","sku":"JC-028-S"}},"id":"c27"},{"name":"March birthstone","cat":"birth","span":1,"drop":1,"f":{"g":{"img":"dc42caf2d714.webp","sku":"JC-029-G"},"s":{"img":"c195cac35db9.webp","sku":"JC-029-S"}},"id":"c28"},{"name":"April birthstone","cat":"birth","span":1,"drop":1,"f":{"g":{"img":"854bad4b74fb.webp","sku":"JC-030-G"},"s":{"img":"ef1572fb08ce.webp","sku":"JC-030-S"}},"id":"c29"},{"name":"May birthstone","cat":"birth","span":1,"drop":1,"f":{"g":{"img":"130804802f4d.webp","sku":"JC-031-G"},"s":{"img":"ad56e669fa02.webp","sku":"JC-031-S"}},"id":"c30"},{"name":"June birthstone","cat":"birth","span":1,"drop":1,"f":{"g":{"img":"a4da54f0856f.webp","sku":"JC-032-G"},"s":{"img":"4244e1a3ff0c.webp","sku":"JC-032-S"}},"id":"c31"},{"name":"July birthstone","cat":"birth","span":1,"drop":1,"f":{"g":{"img":"f75a3ff2a1c7.webp","sku":"JC-033-G"},"s":{"img":"90750f4e94bb.webp","sku":"JC-033-S"}},"id":"c32"},{"name":"August birthstone","cat":"birth","span":1,"drop":1,"f":{"g":{"img":"a62d8f2622e6.webp","sku":"JC-034-G"},"s":{"img":"13b93bba5b08.webp","sku":"JC-034-S"}},"id":"c33"},{"name":"September birthstone","cat":"birth","span":1,"drop":1,"f":{"g":{"img":"2ed0c34e4217.webp","sku":"JC-035-G"},"s":{"img":"26239a8dab73.webp","sku":"JC-035-S"}},"id":"c34"},{"name":"October birthstone","cat":"birth","span":1,"drop":1,"f":{"g":{"img":"e783b2dcb51c.webp","sku":"JC-036-G"},"s":{"img":"01d9a820f529.webp","sku":"JC-036-S"}},"id":"c35"},{"name":"November birthstone","cat":"birth","span":1,"drop":1,"f":{"g":{"img":"45276ec4f6b9.webp","sku":"JC-037-G"},"s":{"img":"1e08264e3d70.webp","sku":"JC-037-S"}},"id":"c36"},{"name":"December birthstone","cat":"birth","span":1,"drop":1,"f":{"g":{"img":"b1bc92f40308.webp","sku":"JC-038-G"},"s":{"img":"5d41e1d2f1bd.webp","sku":"JC-038-S"}},"id":"c37"},{"name":"Double Heart","cat":"love","span":1,"drop":1,"f":{"s":{"img":"4ae6a02e87fa.webp","sku":"JC-039-S"},"g":{"img":"36844614bb33.webp","sku":"JC-039-G"}},"id":"c38"},{"name":"Full Heart","cat":"love","span":1,"drop":1,"f":{"s":{"img":"fc95fb3725b2.webp","sku":"JC-040-S"},"g":{"img":"9a2de59f6c83.webp","sku":"JC-040-G"}},"id":"c39"},{"name":"Heart","cat":"love","span":1,"drop":1,"f":{"s":{"img":"4264dab101f4.webp","sku":"JC-041-S"},"g":{"img":"1336b2c8ec37.webp","sku":"JC-041-G"}},"id":"c40"},{"name":"Heart Arrow","cat":"love","span":1,"drop":1,"f":{"s":{"img":"3492aa1df6f6.webp","sku":"JC-042-S"},"g":{"img":"750355947821.webp","sku":"JC-042-G"}},"id":"c41"},{"name":"Kiss Me","cat":"love","span":1,"drop":1,"f":{"s":{"img":"eeb66b416de2.webp","sku":"JC-043-S"},"g":{"img":"d5483b3eb090.webp","sku":"JC-043-G"}},"id":"c42"},{"name":"Pink Heart","cat":"love","span":1,"drop":1,"f":{"s":{"img":"fdcc95c1e6f9.webp","sku":"JC-044-S"},"g":{"img":"7c60f0f2da62.webp","sku":"JC-044-G"}},"id":"c43"},{"name":"Stone Heart","cat":"love","span":1,"drop":1,"f":{"s":{"img":"286b7b41d060.webp","sku":"JC-045-S"},"g":{"img":"cb27dd5f04a7.webp","sku":"JC-045-G"}},"id":"c44"},{"name":"CZ Stone","cat":"stones","span":1,"drop":1,"f":{"s":{"img":"57277be21fb3.webp","sku":"JC-046-S"},"g":{"img":"8f35ae72f50f.webp","sku":"JC-046-G"}},"id":"c45"},{"name":"Clear Stone","cat":"stones","span":1,"drop":1,"f":{"s":{"img":"5f3ff5960c08.webp","sku":"JC-047-S"},"g":{"img":"0087b196a009.webp","sku":"JC-047-G"}},"id":"c46"},{"name":"Beige colored stone","cat":"stones","span":1,"drop":1,"f":{"g":{"img":"5a4ae024de46.webp","sku":"JC-048-G"},"s":{"img":"51825b74084d.webp","sku":"JC-048-S"}},"id":"c47"},{"name":"Black colored stone","cat":"stones","span":1,"drop":1,"f":{"g":{"img":"01d695bccdc6.webp","sku":"JC-049-G"},"s":{"img":"05dc206ad552.webp","sku":"JC-049-S"}},"id":"c48"},{"name":"Iridescent colored stone","cat":"stones","span":1,"drop":1,"f":{"g":{"img":"4d5c5a21bad1.webp","sku":"JC-050-G"},"s":{"img":"1bbbd2e8e9cd.webp","sku":"JC-050-S"}},"id":"c49"},{"name":"Pink colored stone","cat":"stones","span":1,"drop":1,"f":{"g":{"img":"5ff241905826.webp","sku":"JC-051-G"},"s":{"img":"9f230efb698f.webp","sku":"JC-051-S"}},"id":"c50"},{"name":"White colored stone","cat":"stones","span":1,"drop":1,"f":{"g":{"img":"80324c511ea6.webp","sku":"JC-052-G"},"s":{"img":"33ec18aebe4c.webp","sku":"JC-052-S"}},"id":"c51"},{"name":"Pearl","cat":"stones","span":1,"drop":1,"f":{"s":{"img":"d8eec3d3a2db.webp","sku":"JC-053-S"},"g":{"img":"e87e8ef4b92e.webp","sku":"JC-053-G"}},"id":"c52"},{"name":"Small Pearl","cat":"stones","span":1,"drop":1,"f":{"s":{"img":"64f12cbd537f.webp","sku":"JC-054-S"},"g":{"img":"40da6853e5ca.webp","sku":"JC-054-G"}},"id":"c53"},{"name":"Stone Star","cat":"stones","span":1,"drop":1,"f":{"s":{"img":"7fc23cd03a68.webp","sku":"JC-055-S"},"g":{"img":"923c539b9d0a.webp","sku":"JC-055-G"}},"id":"c54"},{"name":"Black Cross","cat":"luck","span":1,"drop":1,"f":{"s":{"img":"fa0936f6b829.webp","sku":"JC-056-S"},"g":{"img":"30eec13223d5.webp","sku":"JC-056-G"}},"id":"c55"},{"name":"Cancer Ribbon","cat":"luck","span":1,"drop":1,"f":{"s":{"img":"007a777731d4.webp","sku":"JC-057-S"},"g":{"img":"0be3cd93455a.webp","sku":"JC-057-G"}},"id":"c56"},{"name":"Cross","cat":"luck","span":1,"drop":1,"f":{"s":{"img":"e097fa54ced2.webp","sku":"JC-058-S"},"g":{"img":"bb92e15c3f02.webp","sku":"JC-058-G"}},"id":"c57"},{"name":"Dotted Cross","cat":"luck","span":1,"drop":1,"f":{"s":{"img":"9f7f0018c664.webp","sku":"JC-059-S"},"g":{"img":"be941d4f1e58.webp","sku":"JC-059-G"}},"id":"c58"},{"name":"Evil Eye","cat":"luck","span":1,"drop":1,"f":{"s":{"img":"1c404ad49810.webp","sku":"JC-060-S"},"g":{"img":"e76d9978bc4b.webp","sku":"JC-060-G"}},"id":"c59"},{"name":"Four Leaf Clover","cat":"luck","span":1,"drop":1,"f":{"s":{"img":"7a0e93f10f87.webp","sku":"JC-061-S"},"g":{"img":"f0f0bb97eab7.webp","sku":"JC-061-G"}},"id":"c60"},{"name":"Horseshoe","cat":"luck","span":1,"drop":1,"f":{"s":{"img":"83b68d30dc56.webp","sku":"JC-062-S"},"g":{"img":"0c919e1c9524.webp","sku":"JC-062-G"}},"id":"c61"},{"name":"I Love Jesus","cat":"luck","span":1,"drop":1,"f":{"s":{"img":"d06ae196ecdf.webp","sku":"JC-063-S"},"g":{"img":"0081760e8886.webp","sku":"JC-063-G"}},"id":"c62"},{"name":"Unique Evil Eye","cat":"luck","span":1,"drop":1,"f":{"s":{"img":"5eed1e7f5f19.webp","sku":"JC-064-S"},"g":{"img":"6dd7b9c3843e.webp","sku":"JC-064-G"}},"id":"c63"},{"name":"Yin and Yang","cat":"luck","span":1,"drop":1,"f":{"s":{"img":"7459279f9be1.webp","sku":"JC-065-S"},"g":{"img":"af3204e3748e.webp","sku":"JC-065-G"}},"id":"c64"},{"name":"Don't Panic","cat":"words","span":1,"drop":1,"f":{"s":{"img":"d18a5034d7b6.webp","sku":"JC-066-S"},"g":{"img":"df488049afe0.webp","sku":"JC-066-G"}},"id":"c65"},{"name":"Dream","cat":"words","span":1,"drop":1,"f":{"s":{"img":"7bc8031bcccc.webp","sku":"JC-067-S"},"g":{"img":"f4055babe870.webp","sku":"JC-067-G"}},"id":"c66"},{"name":"It's a Boy","cat":"words","span":1,"drop":1,"f":{"s":{"img":"a87ae55b91d2.webp","sku":"JC-068-S"},"g":{"img":"d64ac6115f8c.webp","sku":"JC-068-G"}},"id":"c67"},{"name":"It's a Girl","cat":"words","span":1,"drop":1,"f":{"s":{"img":"6977eb1f9e4f.webp","sku":"JC-069-S"},"g":{"img":"a581c6ccfb33.webp","sku":"JC-069-G"}},"id":"c68"},{"name":"Lucky Girl","cat":"words","span":1,"drop":1,"f":{"s":{"img":"9b5a00adedd0.webp","sku":"JC-070-S"},"g":{"img":"ecf07d251b92.webp","sku":"JC-070-G"}},"id":"c69"},{"name":"Princess","cat":"words","span":1,"drop":1,"f":{"s":{"img":"f5e73ffcd810.webp","sku":"JC-071-S"},"g":{"img":"936b2a7e8b3b.webp","sku":"JC-071-G"}},"id":"c70"},{"name":"Tougher Than the Rest","cat":"words","span":1,"drop":1,"f":{"s":{"img":"4618a472b1ea.webp","sku":"JC-072-S"},"g":{"img":"f9886f0c0c43.webp","sku":"JC-072-G"}},"id":"c71"},{"name":"You Are Worth It","cat":"words","span":1,"drop":1,"f":{"s":{"img":"ef05c6a58e02.webp","sku":"JC-073-S"},"g":{"img":"9adbc9cf5092.webp","sku":"JC-073-G"}},"id":"c72"},{"name":"Baseball","cat":"sport","span":1,"drop":1,"f":{"s":{"img":"f98db9a8e4cd.webp","sku":"JC-074-S"},"g":{"img":"53953362957c.webp","sku":"JC-074-G"}},"id":"c73"},{"name":"Basketball","cat":"sport","span":1,"drop":1,"f":{"s":{"img":"3cd4d3502d55.webp","sku":"JC-075-S"},"g":{"img":"0568864d0231.webp","sku":"JC-075-G"}},"id":"c74"},{"name":"Bowling Ball","cat":"sport","span":1,"drop":1,"f":{"s":{"img":"3b9f71ebded9.webp","sku":"JC-076-S"},"g":{"img":"1f5a09f97f9c.webp","sku":"JC-076-G"}},"id":"c75"},{"name":"Disco Ball","cat":"sport","span":1,"drop":1,"f":{"s":{"img":"230be1e64d0b.webp","sku":"JC-077-S"},"g":{"img":"dcfd9ac92d14.webp","sku":"JC-077-G"}},"id":"c76"},{"name":"Football","cat":"sport","span":1,"drop":1,"f":{"s":{"img":"1f27d8b72acf.webp","sku":"JC-078-S"},"g":{"img":"37e92cd6109a.webp","sku":"JC-078-G"}},"id":"c77"},{"name":"Golf Ball","cat":"sport","span":1,"drop":1,"f":{"s":{"img":"a45bd6a467dc.webp","sku":"JC-079-S"},"g":{"img":"ea8881e66767.webp","sku":"JC-079-G"}},"id":"c78"},{"name":"Pom Pom","cat":"sport","span":1,"drop":1,"f":{"s":{"img":"8f8c654d877c.webp","sku":"JC-080-S"},"g":{"img":"16df36d28a30.webp","sku":"JC-080-G"}},"id":"c79"},{"name":"Soccer Ball","cat":"sport","span":1,"drop":1,"f":{"s":{"img":"7a13f6d06ce8.webp","sku":"JC-081-S"},"g":{"img":"ef52f3677299.webp","sku":"JC-081-G"}},"id":"c80"},{"name":"Tennis","cat":"sport","span":1,"drop":1,"f":{"s":{"img":"c3fc94aa59fc.webp","sku":"JC-082-S"},"g":{"img":"26c1dddedf3e.webp","sku":"JC-082-G"}},"id":"c81"},{"name":"Volleyball","cat":"sport","span":1,"drop":1,"f":{"s":{"img":"7408880019dc.webp","sku":"JC-083-S"},"g":{"img":"bef88817ab5b.webp","sku":"JC-083-G"}},"id":"c82"},{"name":"Cherry","cat":"food","span":1,"drop":1,"f":{"s":{"img":"10a24462e98a.webp","sku":"JC-084-S"},"g":{"img":"8fd3390259f2.webp","sku":"JC-084-G"}},"id":"c83"},{"name":"Coffee Cup","cat":"food","span":1,"drop":1,"f":{"s":{"img":"a63a32923122.webp","sku":"JC-085-S"},"g":{"img":"a3a1b2d73be0.webp","sku":"JC-085-G"}},"id":"c84"},{"name":"Hot Pepper","cat":"food","span":1,"drop":1,"f":{"s":{"img":"c598f0fb05b0.webp","sku":"JC-086-S"},"g":{"img":"6340e3f98ef3.webp","sku":"JC-086-G"}},"id":"c85"},{"name":"Martini Glass","cat":"food","span":1,"drop":1,"f":{"s":{"img":"f32547eb2507.webp","sku":"JC-087-S"},"g":{"img":"25651e5375c2.webp","sku":"JC-087-G"}},"id":"c86"},{"name":"Pizza","cat":"food","span":1,"drop":1,"f":{"s":{"img":"efa69f067838.webp","sku":"JC-088-S"},"g":{"img":"9fdd542b2cde.webp","sku":"JC-088-G"}},"id":"c87"},{"name":"Strawberry","cat":"food","span":1,"drop":1,"f":{"s":{"img":"142d337c226a.webp","sku":"JC-089-S"},"g":{"img":"e739d12b2e85.webp","sku":"JC-089-G"}},"id":"c88"},{"name":"Butterfly","cat":"nature","span":1,"drop":1,"f":{"s":{"img":"5eb1abb786f3.webp","sku":"JC-090-S"},"g":{"img":"3811939f5ccc.webp","sku":"JC-090-G"}},"id":"c89"},{"name":"Cheetah Print","cat":"nature","span":1,"drop":1,"f":{"s":{"img":"a58bd9317de8.webp","sku":"JC-091-S"},"g":{"img":"0f40f18a8210.webp","sku":"JC-091-G"}},"id":"c90"},{"name":"Cloud","cat":"nature","span":1,"drop":1,"f":{"s":{"img":"a9248d1762d4.webp","sku":"JC-092-S"},"g":{"img":"c88fd78da0bf.webp","sku":"JC-092-G"}},"id":"c91"},{"name":"Embossed Star","cat":"nature","span":1,"drop":1,"f":{"s":{"img":"8e5d4ed68cc0.webp","sku":"JC-093-S"},"g":{"img":"765edcafff3e.webp","sku":"JC-093-G"}},"id":"c92"},{"name":"Floral","cat":"nature","span":1,"drop":1,"f":{"s":{"img":"1e16f8ed03da.webp","sku":"JC-094-S"},"g":{"img":"13c613b1a25e.webp","sku":"JC-094-G"}},"id":"c93"},{"name":"Flower","cat":"nature","span":1,"drop":1,"f":{"s":{"img":"5c9dafbf055b.webp","sku":"JC-095-S"},"g":{"img":"2bbfeb077e03.webp","sku":"JC-095-G"}},"id":"c94"},{"name":"Paw Print","cat":"nature","span":1,"drop":1,"f":{"s":{"img":"2824ea33db1e.webp","sku":"JC-096-S"},"g":{"img":"0c81c512c7df.webp","sku":"JC-096-G"}},"id":"c95"},{"name":"Rose","cat":"nature","span":1,"drop":1,"f":{"s":{"img":"543b99cbcdef.webp","sku":"JC-097-S"},"g":{"img":"e960a821ff4e.webp","sku":"JC-097-G"}},"id":"c96"},{"name":"Star","cat":"nature","span":1,"drop":1,"f":{"s":{"img":"339a06b8d687.webp","sku":"JC-098-S"},"g":{"img":"9637d8aa602d.webp","sku":"JC-098-G"}},"id":"c97"},{"name":"Sunflower","cat":"nature","span":1,"drop":1,"f":{"s":{"img":"b53a99140106.webp","sku":"JC-099-S"},"g":{"img":"0ab19f07dfb7.webp","sku":"JC-099-G"}},"id":"c98"},{"name":"American Flag","cat":"fun","span":1,"drop":1,"f":{"s":{"img":"a32da7375f43.webp","sku":"JC-100-S"},"g":{"img":"31648d41620f.webp","sku":"JC-100-G"}},"id":"c99"},{"name":"Best Friend","cat":"fun","span":1,"drop":1,"f":{"s":{"img":"e8c9a2df938a.webp","sku":"JC-101-S"},"g":{"img":"98ca70c097b4.webp","sku":"JC-101-G"}},"id":"c100"},{"name":"Camera","cat":"fun","span":1,"drop":1,"f":{"s":{"img":"0e7cf7afdb0c.webp","sku":"JC-102-S"},"g":{"img":"8d650d78f215.webp","sku":"JC-102-G"}},"id":"c101"},{"name":"Cowboy Boot","cat":"fun","span":1,"drop":1,"f":{"s":{"img":"7fd56ffae313.webp","sku":"JC-103-S"},"g":{"img":"8cb7238b3488.webp","sku":"JC-103-G"}},"id":"c102"},{"name":"Italian Flag","cat":"fun","span":1,"drop":1,"f":{"s":{"img":"22fd750d081d.webp","sku":"JC-104-S"},"g":{"img":"84fba469432c.webp","sku":"JC-104-G"}},"id":"c103"},{"name":"Charm Connector","cat":"special","span":1,"drop":1,"f":{"s":{"img":"e121c72dc83d.webp","sku":"JC-105-S"},"g":{"img":"b2affb39a2f7.webp","sku":"JC-105-G"}},"id":"c104"},{"name":"Dangle Angel Wing","cat":"special","span":1,"drop":0.31,"f":{"s":{"img":"460f9b23e136.webp","sku":"JC-106-S"},"g":{"img":"b7e0bd6cd944.webp","sku":"JC-106-G"}},"id":"c105"},{"name":"Double Engravable","cat":"special","span":2,"drop":1,"f":{"s":{"img":"cc1869646e64.webp","sku":"JC-107-S"},"g":{"img":"970014028c39.webp","sku":"JC-107-G"}},"id":"c106"},{"name":"Hanging Cloud","cat":"special","span":1,"drop":0.31,"f":{"s":{"img":"da3f4a485b2f.webp","sku":"JC-108-S"},"g":{"img":"0500b9aed048.webp","sku":"JC-108-G"}},"id":"c107"}];
+
+</script>
+<script>
+{
+const MAXL=30, MINL=14, STOCK=18;
+const BASES=[{k:'s',t:'Silver',d:'Stainless steel',sku:'JCB-S'},{k:'g',t:'Gold',d:'18K gold PVD',sku:'JCB-G'},{k:'m',t:'Two-tone',d:'Steel + gold rails',sku:'JCB-T'}];
+const WRISTS=[6,6.5,7,7.5,8,8.5,9], EASE=0.5;  // bracelet = wrist + 1/2"
+const BANDS=[{r:0,l:'S',a:6.5,b:7},{r:0,l:'M',a:7,b:7.5},{r:0,l:'L',a:7.5,b:8},{r:1,l:'S',a:7,b:7.5},{r:1,l:'M',a:8,b:8.5},{r:1,l:'L',a:8.5,b:9}];
+const RMIN=6,RMAX=10;
+const byId=Object.fromEntries(CHARMS.map(c=>[c.id,c]));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const sizeOf=L=>2+0.25*L;           // supplier chart: 20 links = 7", +2 links per half inch
+const linksFor=s=>Math.round((s-2)*4);
+const fmt=n=>(Math.round(n*100)/100).toString()+'"';
+let S={base:'g',fin:'g',items:[],sel:null,target:null,cat:'letters',q:'',keep:'end'};
+const hist=[];
+const plain=()=>({t:'p'});
+const spanOf=it=>it.t==='c'?byId[it.id].span:1;
+const L=()=>S.items.reduce((a,it)=>a+spanOf(it),0);
+function fresh(){S.items=Array.from({length:STOCK},plain);S.sel=null}
+try{const v=JSON.parse(localStorage.getItem('jsf-charm-builder-v1')||'null');if(v&&Array.isArray(v.items)){Object.assign(S,v);S.items=S.items.filter(it=>it.t==='p'||byId[it.id]);S.sel=null}}catch(e){}
+if(!S.items.length)fresh();
+{let extra=S.items.filter(it=>it.t==='p').length-STOCK;for(let k=S.items.length-1;k>=0&&extra>0;k--)if(S.items[k].t==='p'){S.items.splice(k,1);extra--}}
+function save(){try{localStorage.setItem('jsf-charm-builder-v1',JSON.stringify({base:S.base,fin:S.fin,items:S.items,target:S.target,cat:S.cat,keep:S.keep}))}catch(e){}}
+function snap(){hist.push(JSON.stringify({base:S.base,items:S.items,sel:S.sel,target:S.target,keep:S.keep}));if(hist.length>60)hist.shift()}
+function undo(){const v=hist.pop();if(!v)return;Object.assign(S,JSON.parse(v));render()}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+const nextPlain=from=>{for(let i=from;i<S.items.length;i++)if(S.items[i].t==='p')return i;return null};
+
+const plainCount=()=>S.items.filter(it=>it.t==='p').length;
+const spares=()=>Math.max(0,STOCK-plainCount());
+const lastPlain=(skip)=>{for(let k=S.items.length-1;k>=0;k--)if(S.items[k].t==='p'&&k!==skip)return k;return -1};
+const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+// Base ships with 18 plain links. A charm either pushes the plain link it replaces to the end
+// (keep='end', bracelet grows) or sends it to the box as a spare (keep='spare', size holds).
+function place(id,opts={}){
+  const c=byId[id];snap();
+  let t=S.sel;const explicit=t!=null;
+  if(t==null)t=nextPlain(0);
+  let moved='';const item={t:'c',id,fin:S.fin};
+  if(t==null||t>=S.items.length){S.items.push(item);t=S.items.length-1}
+  else{
+    const old=S.items[t];S.items[t]=item;
+    if(old.t==='p'){
+      if(S.keep==='end'){S.items.push(plain());moved='end'}
+      else{moved='spare';
+        for(let k=1;k<c.span;k++){const j=S.items[t+1]?.t==='p'?t+1:S.items[t-1]?.t==='p'?t-1:lastPlain(t);if(j<0)break;S.items.splice(j,1);if(j<t)t--}}
+    }else if(spanOf(old)>c.span&&plainCount()<STOCK)S.items.splice(t+1,0,plain());
+  }
+  if(L()>MAXL){
+    while(L()>MAXL){const j=lastPlain(t);if(j<0)break;S.items.splice(j,1);if(j<t)t--}
+    if(L()>MAXL){undo();toast('That passes 30 links (9.5"). Swap a charm instead.');return false}
+    moved='cap';
+  }
+  if(explicit||opts.chain){const n=nextPlain(t+1);S.sel=n==null?(opts.chain?S.items.length:null):n}
+  render(t);
+  if(!opts.quiet)toast(`${c.name} on link ${linkNo(t)}`+(moved==='end'?', plain link moved to the end':moved==='spare'?', plain link goes in the box':moved==='cap'?'. At the 9.5" max, so a plain link goes in the box':''));
+  return true;
+}
+const linkNo=i=>S.items.slice(0,i).reduce((a,it)=>a+spanOf(it),0)+1;
+function removeSel(){const i=S.sel;if(i==null||S.items[i].t!=='c')return;snap();const n=spanOf(S.items[i]);
+  if(S.keep==='end')S.items.splice(i,1);else S.items.splice(i,1,...Array.from({length:Math.min(n,spares())},plain));
+  S.sel=null;render()}
+function move(d){const i=S.sel,j=i+d;if(i==null||j<0||j>=S.items.length)return;snap();[S.items[i],S.items[j]]=[S.items[j],S.items[i]];S.sel=j;render()}
+function addLink(){if(!spares())return toast(`All ${STOCK} plain links are on. Add charms to go bigger.`);if(L()>=MAXL)return toast('30 links (9.5") is the max.');snap();S.items.push(plain());render();toast('Spare link back on the bracelet')}
+function dropLink(){if(L()<=MINL)return toast('That is as small as it goes.');const i=lastPlain();
+  if(i<0)return toast('No plain links left to take off. Remove a charm instead.');snap();S.items.splice(i,1);if(S.sel!=null&&S.sel>=S.items.length)S.sel=null;render();toast('Plain link moved to the box as a spare')}
+function fitTo(n){snap();while(L()<n&&spares()>0&&L()<MAXL)S.items.push(plain());
+  while(L()>n){const i=lastPlain();if(i<0)break;S.items.splice(i,1)}
+  S.sel=null;render();if(L()<n)toast(`Add ${pl(n-L(),'more charm')} to reach that size.`);if(L()>n)toast('Too many charms for that size. Remove some to fit.')}
+
+function linkSvg(){return `<svg aria-hidden="true"><use href="#link-${S.base}"/></svg>`}
+function imgOf(c,fin){const f=c.f[fin]||c.f.g||c.f.s;return 'charms/'+f.img}
+function renderStrip(popAt){
+  const tray=$('tray'),n=L();
+  const avail=tray.clientWidth-36;
+  let w=Math.max(innerWidth<600?32:36,Math.min(64,Math.floor(avail/n)));
+  const h=Math.round(w/1.06);
+  tray.style.setProperty('--w',w+'px');tray.style.setProperty('--h',h+'px');
+  let k=0;
+  $('strip').innerHTML=S.items.map((it,i)=>{
+    const sp=spanOf(it);k+=sp;
+    const lab=it.t==='c'?byId[it.id].name:'Plain link';
+    const c=it.t==='c'?byId[it.id]:null;
+    const inner=c?`<img src="${imgOf(c,it.fin)}" alt="" style="--drop:${c.drop}">`:linkSvg();
+    const num=(k%3===0||k===1)&&w>=44?`<span class="num">${k}</span>`:'';
+    return `<button class="slot${S.sel===i?' sel':''}${popAt===i?' pop':''}" data-i="${i}" style="--span:${sp}" aria-label="Link ${k}: ${esc(lab)}">${inner}${num}</button>`}).join('');
+  tray.classList.toggle('drops',S.items.some(it=>it.t==='c'&&byId[it.id].drop<1));
+  const focusI=popAt??S.sel;
+  if(focusI!=null){const el=$('strip').children[focusI];if(el&&tray.scrollWidth>tray.clientWidth){const r=el.offsetLeft-tray.clientWidth/2+el.offsetWidth/2;tray.scrollTo({left:r})}}
+}
+function renderBar(){
+  const n=L(),ch=S.items.filter(it=>it.t==='c'),cl=ch.reduce((a,it)=>a+spanOf(it),0);
+  $('count').textContent=`${ch.length} charm${ch.length===1?'':'s'} · ${n-cl} plain · ${n} links`;
+  const i=S.sel,it=i!=null?S.items[i]:null;
+  if(it&&it.t==='c'){const c=byId[it.id];
+    $('hint').innerHTML=`<b>Link ${linkNo(i)}: ${esc(c.name)}</b>, ${it.fin==='g'?'gold':'silver'}. Pick another charm to swap it.`;
+    $('selbtns').innerHTML=`<button class="btn" data-a="l" ${i===0?'disabled':''}>◀ Move</button><button class="btn" data-a="r" ${i===S.items.length-1?'disabled':''}>Move ▶</button><button class="btn" data-a="x">Remove</button>`;
+  }else if(it){$('hint').innerHTML=`<b>Link ${linkNo(i)} selected.</b> Pick a charm to put it here.`;$('selbtns').innerHTML=`<button class="btn" data-a="d">Done</button>`}
+  else{$('hint').innerHTML=n-cl===0?'No plain links left on the bracelet. New charms add a link and make it bigger.':'Drag a charm onto any link, or just tap it. Drag links to reorder, or off the tray to remove.'+(S.keep==='end'?' Each charm adds a link.':' Swapped plain links ship as spares.');$('selbtns').innerHTML=''}
+  $('undo').disabled=!hist.length;$('plus').disabled=n>=MAXL||!spares();$('minus').disabled=n<=MINL||!plainCount();
+}
+const pct=s=>((s-RMIN)/(RMAX-RMIN)*100);
+function renderMeter(){
+  const n=L(),s=sizeOf(n);
+  $('len').innerHTML=`${fmt(s)}<small>${n} links · fits ${/^8/.test(fmt(s-EASE))?'an':'a'} ${fmt(s-EASE)} wrist</small>`;
+  const w=BANDS.filter(b=>b.r===0&&s>=b.a&&s<=b.b).map(b=>b.l),m=BANDS.filter(b=>b.r===1&&s>=b.a&&s<=b.b).map(b=>b.l);
+  const nm={S:'Small',M:'Medium',L:'Large'};
+  const parts=[];if(w.length)parts.push(`Women's ${w.map(x=>nm[x]).join('/')}`);if(m.length)parts.push(`Men's ${m.map(x=>nm[x]).join('/')}`);
+  $('fit').innerHTML=parts.length?`Fits <b>${parts.join(' · ')}</b>`:(s<6.5?'Smaller than our size chart (kids or petite)':'Between chart sizes');
+  let r='';for(let q=RMIN*4;q<=RMAX*4;q++){const x=q/4,big=q%4===0,half=q%2===0;
+    r+=`<i class="tk" style="left:${pct(x)}%;height:${big?14:half?10:6}px"></i>`;
+    if(big&&x>RMIN&&x<RMAX)r+=`<span class="tl" style="left:${pct(x)}%">${x}"</span>`}
+  if(S.target)r+=`<i class="tg" style="left:${pct(sizeOf(S.target))}%" title="Target"></i>`;
+  r+=`<i class="mk" style="left:${Math.min(100,Math.max(0,pct(s)))}%"></i>`;
+  $('ruler').innerHTML=r;
+  const narrow=$('ruler').clientWidth<560;
+  $('bands').innerHTML=[0,1].map(row=>`<div class="bandrow" style="top:${row*26}px"><span class="rowlab">${row?'Men':'Women'}</span>${BANDS.filter(b=>b.r===row).map(b=>`<span class="band${s>=b.a&&s<=b.b?' on':''}" style="left:${pct(b.a)}%;width:${pct(b.b)-pct(b.a)}%" title="${row?'Men':'Women'}'s ${nm[b.l]} ${b.a} to ${b.b}&quot;">${narrow?b.l:`${b.l} ${b.a}–${b.b}"`}</span>`).join('')}</div>`).join('');
+  $('sizes').innerHTML=WRISTS.map(z=>`<button class="chip" data-s="${z}" aria-pressed="${S.target===linksFor(z+EASE)}">${z}"</button>`).join('');
+  $('keep').innerHTML=[['end','Moves to the end'],['spare','Ships as a spare']].map(([k,t])=>`<button class="chip" data-keep="${k}" aria-pressed="${S.keep===k}">${t}</button>`).join('');
+  const need=$('need');
+  if(S.target){const t=S.target,d=t-n,wr=fmt(sizeOf(t)-EASE),br=fmt(sizeOf(t)),an=x=>/^8/.test(x)?'an':'a',head=`<b>${an(wr)==='an'?'An':'A'} ${wr} wrist takes ${an(br)} ${br} bracelet: ${t} links.</b> `;need.hidden=false;
+    const b=(txt,attr='data-fit')=>` <button class="btn" ${attr} style="min-height:32px;margin-left:4px">${txt}</button>`;
+    if(d>0){const sp=Math.min(d,spares());need.innerHTML=head+`You're at ${n}, so add ${pl(d,'more charm')}`+(sp?`, or${b(`put ${pl(sp,'spare link')} back on`)}`:'.')}
+    else if(d<0){const pc=Math.min(-d,plainCount());need.innerHTML=head+`You're ${pl(-d,'link')} over.`+(pc?b(`Move ${pl(pc,'plain link')} to the box`):' Remove a charm or two.')}
+    else need.innerHTML=head+`You're right on it.`+(S.keep==='end'?` New charms will add links, so${b('ship swapped links as spares','data-keep="spare"')} to hold the size.`:' New charms swap out plain links, so the size holds.')}
+  else need.hidden=true;
+}
+function renderSum(){
+  const base=BASES.find(b=>b.k===S.base),n=L();
+  const counts=new Map();
+  S.items.forEach(it=>{if(it.t!=='c')return;const k=it.id+'|'+it.fin;counts.set(k,(counts.get(k)||0)+1)});
+  const cl=S.items.reduce((a,it)=>a+(it.t==='c'?spanOf(it):0),0),pl=n-cl,spare=spares();
+  let h=`<div class="line"><svg style="width:34px;height:32px;flex:none" aria-hidden="true"><use href="#link-${S.base}"/></svg><div class="nm">${base.t} base bracelet<small>${esc(base.sku)} · ${STOCK} links</small></div><span class="q">×1</span></div>`;
+  [...counts].forEach(([k,q])=>{const [id,fin]=k.split('|'),c=byId[id],f=c.f[fin];
+    h+=`<div class="line"><img src="${imgOf(c,fin)}" alt=""><div class="nm">${esc(c.name)}, ${fin==='g'?'gold':'silver'}${c.span>1?' (2 links)':''}<small>${esc(f.sku)}</small></div><span class="q">×${q}</span></div>`});
+  if(!counts.size)h+=`<div class="line" style="color:var(--soft)">No charms yet.</div>`;
+  h+=`<div class="line"><div class="nm">Plain links on the bracelet</div><span class="q">${pl}</span></div>`;
+  if(spares())h+=`<div class="line"><div class="nm">Spare plain links in the box<small>Swap them back in anytime</small></div><span class="q">×${spares()}</span></div>`;
+  h+=`<div class="line"><div class="nm"><b>Finished size</b><small>Fits a ${fmt(sizeOf(n)-EASE)} wrist</small></div><span class="q">${fmt(sizeOf(n))} · ${n} links</span></div>`;
+  $('sum').innerHTML=h;
+}
+function renderBases(){$('bases').innerHTML=BASES.map(b=>`<button class="base" data-b="${b.k}" aria-pressed="${S.base===b.k}"><svg aria-hidden="true"><use href="#link-${b.k}"/></svg><span><b>${b.t}</b><small>${b.d}</small></span></button>`).join('')}
+function renderDrawer(){
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fin===S.fin));
+  const q=S.q.trim().toLowerCase();
+  $('cats').innerHTML=[{k:'all',t:'All'},...CATS].map(c=>`<button class="chip" data-c="${c.k}" aria-pressed="${!q&&S.cat===c.k}">${esc(c.t)}</button>`).join('');
+  $('spell').hidden=!(S.cat==='letters'&&!q);
+  const list=CHARMS.filter(c=>q?c.name.toLowerCase().includes(q)||c.cat.includes(q):(S.cat==='all'||c.cat===S.cat));
+  $('grid').innerHTML=list.length?list.map(c=>`<button class="tile${c.span>1?' wide':''}${c.drop<1?' dangle':''}" data-id="${c.id}"><span class="im"><img src="${imgOf(c,S.fin)}" alt="" loading="lazy"></span>${esc(c.name)}${c.span>1?'<span class="tag">2 links</span>':c.drop<1?'<span class="tag">Dangle</span>':''}</button>`).join(''):`<div class="empty">No charms match "${esc(S.q)}".</div>`;
+}
+function renderMini(popAt){
+  $('ms').innerHTML=S.items.map((it,i)=>{const c=it.t==='c'?byId[it.id]:null;
+    return `<span data-i="${i}" style="--span:${c?c.span:1}">${c?`<img src="${imgOf(c,it.fin)}" alt=""${c.drop<1?` class="dr" style="--drop:${c.drop}"`:''}>`:linkSvg()}</span>`}).join('');
+  const n=L();$('mt').innerHTML=`<b>${fmt(sizeOf(n))}</b><br>${n} links`;
+  const ms=$('ms');if(popAt!=null){const el=ms.children[popAt];if(el)ms.scrollLeft=el.offsetLeft-ms.clientWidth/2}
+}
+function render(popAt){renderStrip(popAt);renderBar();renderMeter();renderSum();renderMini(popAt);save()}
+const stickyOn=()=>getComputedStyle(document.querySelector('.stage')).position==='sticky';
+const io=new IntersectionObserver(([en])=>{$('mini').classList.toggle('on',!en.isIntersecting&&!stickyOn())});
+io.observe($('tray'));
+$('mtop').onclick=()=>document.querySelector('.stage').scrollIntoView({behavior:'smooth'});
+$('mini').onclick=e=>{if(e.target.id!=='mtop')$('mtop').click()};
+
+// events
+$('bases').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;snap();S.base=b.dataset.b;S.fin=S.base==='s'?'s':'g';renderBases();renderDrawer();render()};
+$('strip').onclick=e=>{const b=e.target.closest('.slot');if(!b)return;const i=+b.dataset.i;S.sel=S.sel===i?null:i;renderStrip();renderBar()};
+$('selbtns').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='l')move(-1);if(a==='r')move(1);if(a==='x')removeSel();if(a==='d'){S.sel=null;renderStrip();renderBar()}};
+$('plus').onclick=addLink;$('minus').onclick=dropLink;$('undo').onclick=undo;
+$('meter').onclick=e=>{const c=e.target.closest('[data-s]');if(c){const n=linksFor(+c.dataset.s+EASE);S.target=S.target===n?null:n;renderMeter();save();return}
+  const kp=e.target.closest('[data-keep]');if(kp){S.keep=kp.dataset.keep;renderBar();renderMeter();save();toast(S.keep==='end'?'Charms now add a link, plain links slide to the end':'Charms now swap out plain links, they ship as spares');return}
+  if(e.target.closest('[data-fit]'))fitTo(S.target)};
+document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-fin]');if(!b)return;S.fin=b.dataset.fin;renderDrawer();save()};
+$('cats').onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;S.cat=c.dataset.c;S.q='';$('q').value='';renderDrawer();save()};
+$('q').oninput=e=>{S.q=e.target.value;renderDrawer()};
+$('grid').onclick=e=>{const t=e.target.closest('.tile');if(t)place(t.dataset.id)};
+$('spellgo').onclick=()=>{const w=$('word').value.toUpperCase().replace(/[^A-Z]/g,'');if(!w)return toast('Type some letters first.');
+  if(S.sel==null)S.sel=nextPlain(0)??S.items.length;let n=0;
+  for(const ch of w){const c=CHARMS.find(x=>x.cat==='letters'&&x.name==='Letter '+ch);if(!c||!place(c.id,{chain:true,quiet:true}))break;n++}
+  if(S.sel!=null&&S.sel>=S.items.length)S.sel=null;renderStrip();renderBar();toast(`Placed ${n} letter${n===1?'':'s'}: ${w.slice(0,n)}`)};
+$('word').onkeydown=e=>{if(e.key==='Enter')$('spellgo').click()};
+$('clear').onclick=()=>{snap();const k=(S.keep==='end'?plainCount():Math.min(STOCK,L()))||STOCK;S.items=Array.from({length:k},plain);S.sel=null;render();toast('Charms cleared')};
+$('reset').onclick=()=>{snap();fresh();S.target=null;render();toast('Back to a plain 18-link bracelet. Undo brings it back.')};
+$('copy').onclick=async()=>{const base=BASES.find(b=>b.k===S.base);const lines=[`Italian charm bracelet, ${base.t} base (${base.sku})`,`${L()} links, ${fmt(sizeOf(L()))}`,'Link order:'];
+  let k=0;S.items.forEach(it=>{const sp=spanOf(it);k+=sp;if(it.t==='c'){const c=byId[it.id];lines.push(`  ${k-sp+1}${sp>1?'-'+k:''}: ${c.name}, ${it.fin==='g'?'gold':'silver'} (${c.f[it.fin].sku})`)}});
+  if(spares())lines.push(`Spare plain links in box: ${spares()}`);lines.push(`Fits a ${fmt(sizeOf(L())-EASE)} wrist`);lines.push('Includes sizing tool');
+  try{await navigator.clipboard.writeText(lines.join('\n'));toast('Build list copied')}catch(e){toast('Copy was blocked by the browser')}};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT/.test(document.activeElement.tagName)){e.preventDefault();undo()}
+  if(e.key==='Delete'&&S.sel!=null&&document.activeElement.classList.contains('slot'))removeSel()});
+// Pointer drag and drop (mouse + touch). Touch starts after a short press so the page still scrolls.
+let P=null,DR=null,justDragged=false;
+const inR=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+function srcHtml(src){
+  if(src.kind==='tile'){const c=byId[src.id];return `<img src="${imgOf(c,S.fin)}" alt="" style="height:${Math.round(56/c.drop)}px">`}
+  const it=S.items[src.i];if(it.t==='c'){const c=byId[it.id];return `<img src="${imgOf(c,it.fin)}" alt="" style="height:${Math.round(56/c.drop)}px">`}
+  return `<svg style="width:59px;height:56px" aria-hidden="true"><use href="#link-${S.base}"/></svg>`}
+function clearMarks(){document.querySelectorAll('.over,.ins-l,.ins-r').forEach(el=>el.classList.remove('over','ins-l','ins-r'))}
+function beginDrag(){
+  if(!P)return;
+  DR={src:P.src,touch:P.touch,t:null,dir:0,scrollEl:null};
+  const g=document.createElement('div');g.className='ghost';g.innerHTML=`<div class="gi">${srcHtml(DR.src)}</div><div class="gl"></div>`;
+  document.body.appendChild(g);DR.g=g;document.body.classList.add('dragging');
+  if(DR.src.kind==='slot')DR.src.el.classList.add('lift');else $('tray').classList.add('ready');
+  $('mini').classList.add('ready');
+  try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+  const loop=()=>{if(!DR)return;if(DR.dir&&DR.scrollEl){DR.scrollEl.scrollLeft+=DR.dir*9;moveDrag()}DR.raf=requestAnimationFrame(loop)};loop();
+  moveDrag();
+}
+function moveDrag(){
+  const x=P.x,y=P.y,g=DR.g,lift=DR.touch?70:0,show=DR.touch?70:46;
+  g.style.transform=`translate(${x-g.offsetWidth/2}px,${y-g.offsetHeight/2-show}px) rotate(-4deg)`;
+  clearMarks();g.classList.remove('rm');DR.t=null;DR.dir=0;DR.scrollEl=null;
+  const tray=$('tray'),tr=tray.getBoundingClientRect(),mini=$('mini'),mr=mini.getBoundingClientRect();
+  const pt=y-lift;   // on touch, aim with the ghost, not the finger under it
+  let kids=null,box=null,sc=null;
+  if(mini.classList.contains('on')&&inR(mr,x,pt)){kids=[...$('ms').children];box=$('ms').getBoundingClientRect();sc=$('ms')}
+  else if(inR(tr,x,pt)){kids=[...$('strip').children];box=tr;sc=tray}
+  let lab='Drop on a link';
+  if(kids&&kids.length){
+    if(sc.scrollWidth>sc.clientWidth){if(x<box.left+44){DR.dir=-1;DR.scrollEl=sc}else if(x>box.right-44){DR.dir=1;DR.scrollEl=sc}}
+    const rs=kids.map(k=>k.getBoundingClientRect());
+    if(DR.src.kind==='tile'){
+      let i=rs.findIndex(r=>x>=r.left&&x<=r.right);
+      if(i<0)i=x>rs[rs.length-1].right?S.items.length:x<rs[0].left?0:rs.reduce((b,r,k)=>Math.abs(r.left+r.width/2-x)<Math.abs(rs[b].left+rs[b].width/2-x)?k:b,0);
+      if(i>=S.items.length){if(L()+byId[DR.src.id].span>MAXL)lab='Bracelet is at the max';else{kids[kids.length-1].classList.add('ins-r');DR.t={type:'place',i};lab='Add to the end'}}
+      else{kids[i].classList.add('over');DR.t={type:'place',i};lab=S.items[i].t==='c'?'Swap this charm':`Link ${linkNo(i)}`}
+    }else{
+      let ins=rs.findIndex(r=>x<r.left+r.width/2);if(ins<0)ins=kids.length;
+      if(ins<kids.length)kids[ins].classList.add('ins-l');else kids[kids.length-1].classList.add('ins-r');
+      DR.t={type:'move',ins};lab=ins===DR.src.i||ins===DR.src.i+1?'Keep it here':'Move here'}
+  }else if(DR.src.kind==='slot'){const it=S.items[DR.src.i];DR.t={type:'remove'};g.classList.add('rm');lab=it.t==='c'?'Release to remove':'Release to box it as a spare'}
+  g.querySelector('.gl').textContent=lab;
+}
+function endDrag(cancel){
+  cancelAnimationFrame(DR.raf);DR.g.remove();clearMarks();document.body.classList.remove('dragging');
+  $('tray').classList.remove('ready');$('mini').classList.remove('ready');
+  if(DR.src.kind==='slot')DR.src.el.classList.remove('lift');
+  const d=DR;DR=null;justDragged=true;setTimeout(()=>justDragged=false,350);
+  if(cancel||!d.t)return;
+  if(d.t.type==='place'){S.sel=d.t.i;place(d.src.id);S.sel=null;renderStrip();renderBar()}
+  else if(d.t.type==='move'){const f=d.src.i,ins=d.t.ins;if(ins===f||ins===f+1)return;snap();const [it]=S.items.splice(f,1);const to=ins>f?ins-1:ins;S.items.splice(to,0,it);S.sel=null;render(to)}
+  else if(d.t.type==='remove'){const i=d.src.i,it=S.items[i];
+    if(it.t==='c'){const nm=byId[it.id].name;S.sel=i;removeSel();toast(`${nm} removed`)}
+    else{if(L()<=MINL)return toast('That is as small as it goes.');snap();S.items.splice(i,1);S.sel=null;render();toast('Plain link moved to the box as a spare')}}
+}
+document.addEventListener('pointerdown',e=>{
+  if(e.button>0||DR)return;
+  const slot=e.target.closest('#strip .slot'),tile=e.target.closest('.tile');
+  const src=slot?{kind:'slot',i:+slot.dataset.i,el:slot}:tile?{kind:'tile',id:tile.dataset.id,el:tile}:null;
+  if(!src)return;
+  P={src,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,touch:e.pointerType!=='mouse'};
+  if(P.touch)P.timer=setTimeout(beginDrag,260);
+});
+window.addEventListener('pointermove',e=>{if(!P)return;P.x=e.clientX;P.y=e.clientY;
+  if(!DR){const dist=Math.hypot(P.x-P.x0,P.y-P.y0);if(P.touch){if(dist>10){clearTimeout(P.timer);P=null}return}if(dist<6)return;beginDrag()}
+  moveDrag()});
+window.addEventListener('pointerup',()=>{if(P)clearTimeout(P.timer);if(DR)endDrag();P=null});
+window.addEventListener('pointercancel',()=>{if(P)clearTimeout(P.timer);if(DR)endDrag(true);P=null});
+document.addEventListener('touchmove',e=>{if(DR)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(P||DR)e.preventDefault()});
+document.addEventListener('click',e=>{if(justDragged){justDragged=false;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('dragstart',e=>e.preventDefault());
+const ro=new ResizeObserver(()=>renderStrip());ro.observe($('tray'));
+renderBases();renderDrawer();render();
+}
+</script>
+</body>
+</html>
