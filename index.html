@@ -320,6 +320,7 @@ const WRISTS=[6,6.5,7,7.5,8,8.5,9], EASE=0.5;  // bracelet = wrist + 1/2"
 const BANDS=[{r:0,l:'S',a:6.5,b:7},{r:0,l:'M',a:7,b:7.5},{r:0,l:'L',a:7.5,b:8},{r:1,l:'S',a:7,b:7.5},{r:1,l:'M',a:8,b:8.5},{r:1,l:'L',a:8.5,b:9}];
 const RMIN=6,RMAX=10;
 const PRICE={base:{s:29,g:39,m:39},tier:{A:{s:7.99,g:9.99},B:{s:10.99,g:12.99},C:{s:12.99,g:14.99},D:{s:14.99,g:19}}};
+const KEEP=6,boxOf=n=>n>=KEEP?'keepsake case':'paper box';
 const BUNDLES=[{n:"L'Inizio",min:3,off:.10,code:'INIZIO10'},{n:'La Storia',min:6,off:.15,code:'LASTORIA15'},{n:'Il Completo',min:12,off:.20,code:'COMPLETO20'}];
 const money=v=>'$'+(Math.round(v*100)%100===0?String(Math.round(v)):v.toFixed(2));
 const priceOf=(c,fin)=>PRICE.tier[c.t||'B'][fin==='g'?'g':'s'];
@@ -452,8 +453,8 @@ function renderSum(){
   const counts=new Map();
   S.items.forEach(it=>{if(it.t!=='c')return;const k=it.id+'|'+it.fin;counts.set(k,(counts.get(k)||0)+1)});
   const cl=S.items.reduce((a,it)=>a+(it.t==='c'?spanOf(it):0),0),pl=n-cl;
-  let h=`<div class="bundles">${BUNDLES.map(x=>`<div class="bd${Q.b===x?' on':''}"><b>${esc(x.n)}</b>${x.min}+ charms<br>${x.off*100}% off</div>`).join('')}</div>`;
-  h+=`<div class="nudge">${Q.next?`Add ${Q.next.min-Q.n} more charm${Q.next.min-Q.n===1?'':'s'} for <b>${esc(Q.next.n)}</b>, ${Q.next.off*100}% off the whole bracelet.`:`<b>Il Completo</b> unlocked, 20% off the whole bracelet.`}</div>`;
+  let h=`<div class="bundles">${BUNDLES.map(x=>`<div class="bd${Q.b===x?' on':''}"><b>${esc(x.n)}</b>${x.min}+ charms<br>${x.off*100}% off${x.min>=KEEP?'<br>+ keepsake case':''}</div>`).join('')}</div>`;
+  h+=`<div class="nudge">${Q.next?`Add ${Q.next.min-Q.n} more charm${Q.next.min-Q.n===1?'':'s'} for <b>${esc(Q.next.n)}</b>, ${Q.next.off*100}% off the whole bracelet${Q.next.min===KEEP?' and our marble keepsake case':''}.`:`<b>Il Completo</b> unlocked, 20% off the whole bracelet.`}</div>`;
   h+=`<div class="line"><svg style="width:34px;height:32px;flex:none" aria-hidden="true"><use href="#link-${S.base}"/></svg><div class="nm">Maglia base, ${base.t.toLowerCase()}<small>${esc(base.sku)} · ${STOCK} links + sizing tool</small></div><span class="q">${money(Q.base)}</span></div>`;
   [...counts].forEach(([k,q])=>{const [id,fin]=k.split('|'),c=byId[id],f=c.f[fin],p=priceOf(c,fin);
     h+=`<div class="line"><img src="${imgOf(c,fin)}" alt=""><div class="nm">${esc(c.name)}, ${fin==='g'?'gold':'silver'}${c.span>1?' (2 links)':''}<small>${esc(f.sku)} · ${q} × ${money(p)}</small></div><span class="q">${money(p*q)}</span></div>`});
@@ -461,6 +462,7 @@ function renderSum(){
   h+=`<div class="line"><div class="nm">Plain links on the bracelet</div><span class="q">${pl}</span></div>`;
   if(spares())h+=`<div class="line"><div class="nm">Spare plain links in the box<small>Swap them back in anytime</small></div><span class="q">×${spares()}</span></div>`;
   h+=`<div class="line"><div class="nm"><b>Finished size</b><small>Fits a ${fmt(sizeOf(n)-EASE)} wrist</small></div><span class="q">${fmt(sizeOf(n))} · ${n} links</span></div>`;
+  h+=Q.n>=KEEP?`<div class="line"><div class="nm"><b>Ships in our marble keepsake case</b><small>Velvet lined, with a latch, made to keep</small></div><span class="q">Included</span></div>`:`<div class="line"><div class="nm"><b>Ships in our blue gift box</b><small>6 or more charms ship in the marble keepsake case</small></div><span class="q">Included</span></div>`;
   h+=`<div class="line"><div class="nm">Subtotal</div><span class="q">${money(Q.sub)}</span></div>`;
   if(Q.b)h+=`<div class="line sv"><div class="nm">${esc(Q.b.n)} bundle, ${Q.b.off*100}% off<small>With code ${Q.b.code} at checkout</small></div><span class="q">−${money(Q.save)}</span></div>`;
   h+=`<div class="line ltot"><div class="nm">Total</div><span class="q">${money(Q.total)}</span></div>`;
@@ -493,7 +495,7 @@ function buildText(){
   cnt.set('JCT',1);
   return [`${base.t} base, ${n} links, ${fmt(sizeOf(n))} (wrist ${fmt(sizeOf(n)-EASE)})`,
     'Order: '+parts.map(p=>typeof p==='string'?p:`${p.a}${p.e>p.a?'-'+p.e:''} plain`).join(' | '),
-    spares()?`Spare plain links in box: ${spares()}`:'',Q.b?`Bundle: ${Q.b.n} (${Q.b.code})`:'',
+    spares()?`Spare plain links in box: ${spares()}`:'',Q.b?`Bundle: ${Q.b.n} (${Q.b.code})`:'',`Box: ${boxOf(Q.n)}`,
     `Sold-out policy accepted: yes (sold-out v1, ${new Date().toISOString().slice(0,16).replace('T',' ')} UTC)`,
     'Codes: '+[...cnt].map(([s,q])=>`${s} x${q}`).join(', ')].filter(Boolean).join('\n')}
 function cartLines(){const base=BASES.find(b=>b.k===S.base),m=new Map();
@@ -575,7 +577,7 @@ const HELP={
  size:['Get the size right',`<p>Each link is about ¼", so the bracelet grows as you add links. The ruler shows the finished length.</p><p>Pick <b>your wrist size</b> and we add ½" so it moves comfortably, then tell you how many links to add or take away.</p><p>To measure, wrap a soft tape or a strip of paper snug around your wrist bone.</p>`],
  keep:['What happens to plain links',`<ul><li><b>Moves to the end:</b> the charm adds a link, so the bracelet gets about ¼" longer with each charm.</li><li><b>Ships as a spare:</b> the charm replaces a plain link so the size stays put, and the plain link comes in the box for later.</li></ul><p>Either way you keep every link, and the tool in the box lets you swap them any time.</p>`],
  charms:['Choose your charms',`<ul><li>Switch between <b>Gold</b> and <b>Silver</b> charms at the top. Every tile shows its price.</li><li>Browse by category or search, like "heart" or "June".</li><li><b>Spell a name</b> drops letter charms in order, starting at the selected link.</li><li>Dangles hang below the bracelet. The Double Engravable takes two links.</li></ul>`],
- build:['Your build and bundles',`<p>Your total updates as you go. The more charms, the more you save on the whole bracelet:</p><ul><li><b>L'Inizio:</b> 3+ charms, 10% off</li><li><b>La Storia:</b> 6+ charms, 15% off</li><li><b>Il Completo:</b> 12+ charms, 20% off</li></ul><p>Once you earn one, your code shows here. Copy it into the promo code box at checkout.</p><p><b>Add to cart</b> sends your exact link order with the bracelet, so we build it just like this. Shipping is added at checkout.</p><p>Charms can sell out, so you'll check a box to accept our <b>sold-out policy</b> first: if one does, you choose between a refund for that charm or canceling the order.</p>`]
+ build:['Your build and bundles',`<p>Your total updates as you go. The more charms, the more you save on the whole bracelet:</p><ul><li><b>L'Inizio:</b> 3+ charms, 10% off</li><li><b>La Storia:</b> 6+ charms, 15% off</li><li><b>Il Completo:</b> 12+ charms, 20% off</li></ul><p>Every bracelet comes in our blue gift box. With 6 or more charms it ships in our marble keepsake case instead, velvet lined with a latch.</p><p>Once you earn one, your code shows here. Copy it into the promo code box at checkout.</p><p><b>Add to cart</b> sends your exact link order with the bracelet, so we build it just like this. Shipping is added at checkout.</p><p>Charms can sell out, so you'll check a box to accept our <b>sold-out policy</b> first: if one does, you choose between a refund for that charm or canceling the order.</p>`]
 };
 const TOUR=[['base','.top .bases'],['place','#tray'],['size','#meter'],['charms','.lower>.panel'],['build','.panel.sum']];
 const pop=$('pop');let popFor=null,tourAt=-1,spotEl=null;
@@ -615,7 +617,7 @@ try{if(!localStorage.getItem('jsf-maglia-tour'))setTimeout(()=>{if(pop.hidden)to
 
 $('copy').onclick=async()=>{const base=BASES.find(b=>b.k===S.base);const Q=quote();const lines=[`Maglia charm bracelet, ${base.t} base (${base.sku}) ${money(Q.base)}`,`${L()} links, ${fmt(sizeOf(L()))}`,'Link order:'];
   let k=0;S.items.forEach(it=>{const sp=spanOf(it);k+=sp;if(it.t==='c'){const c=byId[it.id];lines.push(`  ${k-sp+1}${sp>1?'-'+k:''}: ${c.name}, ${it.fin==='g'?'gold':'silver'} (${c.f[it.fin].sku}) ${money(priceOf(c,it.fin))}`)}});
-  if(spares())lines.push(`Spare plain links in box: ${spares()}`);lines.push(`Fits a ${fmt(sizeOf(L())-EASE)} wrist`);lines.push('Includes sizing tool');lines.push(`Subtotal ${money(Q.sub)}`);if(Q.b)lines.push(`${Q.b.n} bundle ${Q.b.off*100}% off with code ${Q.b.code}: -${money(Q.save)}`);lines.push(`Total ${money(Q.total)} plus shipping`);
+  if(spares())lines.push(`Spare plain links in box: ${spares()}`);lines.push(`Fits a ${fmt(sizeOf(L())-EASE)} wrist`);lines.push('Includes sizing tool');lines.push(Q.n>=KEEP?'Ships in the marble keepsake case':'Ships in the blue gift box');lines.push(`Subtotal ${money(Q.sub)}`);if(Q.b)lines.push(`${Q.b.n} bundle ${Q.b.off*100}% off with code ${Q.b.code}: -${money(Q.save)}`);lines.push(`Total ${money(Q.total)} plus shipping`);
   try{await navigator.clipboard.writeText(lines.join('\n'));toast('Build list copied')}catch(e){toast('Copy was blocked by the browser')}};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT/.test(document.activeElement.tagName)){e.preventDefault();undo()}
   if(e.key==='Delete'&&S.sel!=null&&document.activeElement.classList.contains('slot'))removeSel()});
