@@ -274,6 +274,11 @@ h2 .info{margin-left:6px;transform:translateY(-3px)}
 .sumbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .note{font-size:12.5px;color:var(--soft);margin-top:10px}
 .btn.wide{flex:1 1 100%;min-height:48px;font-size:15.5px;font-weight:600}
+.policy{flex:1 1 100%;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--cream);font-size:13px;line-height:1.45;color:var(--ink);cursor:pointer}
+.policy input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--navy);cursor:pointer}
+.policy.need{border-color:#b3261e;box-shadow:0 0 0 3px rgb(179 38 30/.15);animation:nudge .35s}
+@keyframes nudge{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#cart.off{opacity:.55}
 .btn.wide:disabled{opacity:.6}
 .code{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:12px;border:1.5px dashed var(--gold);border-radius:12px;background:var(--cream)}
 .code small{display:block;font-size:12px;color:var(--soft)}.code b{font-size:19px;letter-spacing:.06em}
@@ -288,6 +293,7 @@ h2 .info{margin-left:6px;transform:translateY(-3px)}
   <div id="sum"></div>
   <div class="tool"><img src="charms/sizing-tool.webp" alt="Italian charm bracelet sizing tool"><div><b>Sizing tool included</b><br>Every bracelet ships with a link tool, so swapping charms and spare links at home takes seconds.</div></div>
   <div class="sumbtns">
+   <label class="policy" id="policy"><input type="checkbox" id="agree"><span><b>Sold-out policy.</b> Maglia charms are popular, so one can sell out between your order and when we build it. If that happens, we'll email you to choose: leave that charm out and get it refunded, or cancel the whole order for a full refund. If we don't hear back within 72 hours, we cancel the order and refund it in full. <b>I understand and accept.</b></span></label>
    <button class="btn dark wide" id="cart">Add to cart</button>
    <button class="btn" id="copy">Copy build list</button>
    <button class="btn" id="clear">Clear charms</button>
@@ -486,6 +492,7 @@ function buildText(){
   return [`${base.t} base, ${n} links, ${fmt(sizeOf(n))} (wrist ${fmt(sizeOf(n)-EASE)})`,
     'Order: '+parts.map(p=>typeof p==='string'?p:`${p.a}${p.e>p.a?'-'+p.e:''} plain`).join(' | '),
     spares()?`Spare plain links in box: ${spares()}`:'',Q.b?`Bundle: ${Q.b.n} (${Q.b.code})`:'',
+    `Sold-out policy accepted: yes (sold-out v1, ${new Date().toISOString().slice(0,16).replace('T',' ')} UTC)`,
     'Codes: '+[...cnt].map(([s,q])=>`${s} x${q}`).join(', ')].filter(Boolean).join('\n')}
 function cartLines(){const base=BASES.find(b=>b.k===S.base),m=new Map();
   S.items.forEach(it=>{if(it.t!=='c')return;const c=byId[it.id],sku=c.f[it.fin].sku,v=m.get(sku);if(v)v.qty++;else m.set(sku,{cat:c.cat,sku,qty:1})});
@@ -520,7 +527,9 @@ $('word').onkeydown=e=>{if(e.key==='Enter')$('spellgo').click()};
 $('clear').onclick=()=>{snap();const k=(S.keep==='end'?plainCount():Math.min(STOCK,L()))||STOCK;S.items=Array.from({length:k},plain);S.sel=null;render();toast('Charms cleared')};
 $('clearall').onclick=()=>{snap();fresh();S.target=null;render();toast('All cleared. Undo brings it back.')};
 $('reset').onclick=()=>{snap();fresh();S.target=null;render();toast('Back to a plain 18-link bracelet. Undo brings it back.')};
+const syncAgree=()=>{$('cart').classList.toggle('off',!$('agree').checked);if($('agree').checked)$('policy').classList.remove('need')};$('agree').onchange=syncAgree;syncAgree();
 $('cart').onclick=()=>{if(cartBusy)return;
+  if(!$('agree').checked){const pl=$('policy');pl.classList.remove('need');void pl.offsetWidth;pl.classList.add('need');pl.scrollIntoView({block:'center',behavior:'smooth'});toast('Please check the sold-out policy box first.');return}
   if(window.parent===window){location.href=SHOP+'/charm-builder';return}
   const lines=cartLines(),Q=quote();cartBusy=true;$('cart').disabled=true;toast('Adding your bracelet to the cart…');
   window.parent.postMessage({type:'jsf-maglia-cart',lines,code:Q.b?Q.b.code:''},'*');
@@ -564,7 +573,7 @@ const HELP={
  size:['Get the size right',`<p>Each link is about ¼", so the bracelet grows as you add links. The ruler shows the finished length.</p><p>Pick <b>your wrist size</b> and we add ½" so it moves comfortably, then tell you how many links to add or take away.</p><p>To measure, wrap a soft tape or a strip of paper snug around your wrist bone.</p>`],
  keep:['What happens to plain links',`<ul><li><b>Moves to the end:</b> the charm adds a link, so the bracelet gets about ¼" longer with each charm.</li><li><b>Ships as a spare:</b> the charm replaces a plain link so the size stays put, and the plain link comes in the box for later.</li></ul><p>Either way you keep every link, and the tool in the box lets you swap them any time.</p>`],
  charms:['Choose your charms',`<ul><li>Switch between <b>Gold</b> and <b>Silver</b> charms at the top. Every tile shows its price.</li><li>Browse by category or search, like "heart" or "June".</li><li><b>Spell a name</b> drops letter charms in order, starting at the selected link.</li><li>Dangles hang below the bracelet. The Double Engravable takes two links.</li></ul>`],
- build:['Your build and bundles',`<p>Your total updates as you go. The more charms, the more you save on the whole bracelet:</p><ul><li><b>L'Inizio:</b> 3+ charms, 10% off</li><li><b>La Storia:</b> 6+ charms, 15% off</li><li><b>Il Completo:</b> 12+ charms, 20% off</li></ul><p>Once you earn one, your code shows here. Copy it into the promo code box at checkout.</p><p><b>Add to cart</b> sends your exact link order with the bracelet, so we build it just like this. Shipping is added at checkout.</p>`]
+ build:['Your build and bundles',`<p>Your total updates as you go. The more charms, the more you save on the whole bracelet:</p><ul><li><b>L'Inizio:</b> 3+ charms, 10% off</li><li><b>La Storia:</b> 6+ charms, 15% off</li><li><b>Il Completo:</b> 12+ charms, 20% off</li></ul><p>Once you earn one, your code shows here. Copy it into the promo code box at checkout.</p><p><b>Add to cart</b> sends your exact link order with the bracelet, so we build it just like this. Shipping is added at checkout.</p><p>Charms can sell out, so you'll check a box to accept our <b>sold-out policy</b> first: if one does, you choose between a refund for that charm or canceling the order.</p>`]
 };
 const TOUR=[['base','.top .bases'],['place','#tray'],['size','#meter'],['charms','.lower>.panel'],['build','.panel.sum']];
 const pop=$('pop');let popFor=null,tourAt=-1,spotEl=null;
