@@ -49,7 +49,17 @@
     if(!grid) return;
     var wrap=document.createElement('div'); wrap.className='mg-wrap'; wrap.innerHTML=html();
     grid.parentNode.insertBefore(wrap, grid);
+    pad();
   }
+  // the site header floats over the first section; keep the Maglia hero below it
+  function pad(){
+    var w=document.querySelector('.mg-wrap'); if(!w) return;
+    var h=document.querySelector('header#header')||document.querySelector('header');
+    var abs=h && /absolute|fixed/.test(getComputedStyle(h).position);
+    w.style.paddingTop=abs ? h.offsetHeight+'px' : '0px';
+    w.style.background='#fff';
+  }
+  window.addEventListener('resize',pad);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',add); else add();
   window.addEventListener('load',add);
   window.addEventListener('mercury:load',add);
