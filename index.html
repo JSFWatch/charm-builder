@@ -110,6 +110,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
 .btn{min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:500;white-space:nowrap}
 .btn:hover{border-color:var(--gold)}.btn:disabled{opacity:.4;cursor:default;border-color:var(--line)}
 .btn.dark{background:var(--navy);color:#FCFAF6;border-color:var(--navy)}
+.btn.clr{color:#a3261e;border-color:#e7c4c0}.btn.clr:hover{border-color:#a3261e;background:#fdf3f2}.btn.clr:disabled{color:inherit;border-color:var(--line);background:var(--card)}
 @media(max-width:600px){.tray{padding:22px 10px 24px;border-radius:14px}.btn{padding:0 11px}}
 </style>
 <section class="wrap stage" aria-label="Your bracelet">
@@ -125,6 +126,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
    <button class="btn" id="minus" title="Remove a plain link">− Link</button>
    <button class="btn" id="plus" title="Add a plain link">+ Link</button>
    <button class="btn" id="undo">Undo</button>
+   <button class="btn clr" id="clearall" title="Remove every charm and go back to a plain 18-link bracelet">Clear all</button>
   </div>
  </div>
 
@@ -409,7 +411,7 @@ function renderBar(){
     $('selbtns').innerHTML=`<button class="btn" data-a="l" ${i===0?'disabled':''}>◀ Move</button><button class="btn" data-a="r" ${i===S.items.length-1?'disabled':''}>Move ▶</button><button class="btn" data-a="x">Remove</button>`;
   }else if(it){$('hint').innerHTML=`<b>Link ${linkNo(i)} selected.</b> Pick a charm to put it here.`;$('selbtns').innerHTML=`<button class="btn" data-a="d">Done</button>`}
   else{$('hint').innerHTML=n-cl===0?'No plain links left on the bracelet. New charms add a link and make it bigger.':'Drag a charm onto any link, or just tap it. Drag links to reorder, or off the tray to remove.'+(S.keep==='end'?' Each charm adds a link.':' Swapped plain links ship as spares.');$('selbtns').innerHTML=''}
-  $('undo').disabled=!hist.length;$('plus').disabled=n>=MAXL||!spares();$('minus').disabled=n<=MINL||!plainCount();
+  $('undo').disabled=!hist.length;$('clearall').disabled=!S.items.some(it=>it.t==='c')&&n===STOCK&&!S.target;$('plus').disabled=n>=MAXL||!spares();$('minus').disabled=n<=MINL||!plainCount();
 }
 const pct=s=>((s-RMIN)/(RMAX-RMIN)*100);
 function renderMeter(){
@@ -516,6 +518,7 @@ $('spellgo').onclick=()=>{const w=$('word').value.toUpperCase().replace(/[^A-Z]/
   if(S.sel!=null&&S.sel>=S.items.length)S.sel=null;renderStrip();renderBar();toast(`Placed ${n} letter${n===1?'':'s'}: ${w.slice(0,n)}`)};
 $('word').onkeydown=e=>{if(e.key==='Enter')$('spellgo').click()};
 $('clear').onclick=()=>{snap();const k=(S.keep==='end'?plainCount():Math.min(STOCK,L()))||STOCK;S.items=Array.from({length:k},plain);S.sel=null;render();toast('Charms cleared')};
+$('clearall').onclick=()=>{snap();fresh();S.target=null;render();toast('All cleared. Undo brings it back.')};
 $('reset').onclick=()=>{snap();fresh();S.target=null;render();toast('Back to a plain 18-link bracelet. Undo brings it back.')};
 $('cart').onclick=()=>{if(cartBusy)return;
   if(window.parent===window){location.href=SHOP+'/charm-builder';return}
@@ -557,7 +560,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&zEl)zHide()});
 // ---- Floating help: (i) explainers on each step + a first-visit "How it works" tour ----
 const HELP={
  base:['Pick your base',`<p>Every Maglia bracelet starts with <b>18 plain links</b> on stretch bands, about 6.5", and ships with a link tool for swapping charms at home.</p><ul><li><b>Silver:</b> polished stainless steel</li><li><b>Gold:</b> 18K gold PVD plating over stainless steel</li><li><b>Two-tone:</b> steel faces with gold-plated edges</li></ul><p>Gold or silver charms work on any base. Mixing is half the fun.</p>`],
- place:['Place your charms',`<ul><li><b>Tap</b> a charm below and it drops into the next plain link, or the link you selected.</li><li><b>Drag</b> a charm onto any link, or drag links along the bracelet to reorder them.</li><li><b>Remove</b> a charm by dragging it off the bracelet, or tap it and use the buttons.</li><li><b>+ Link / − Link</b> adds or takes away plain links. <b>Undo</b> fixes a slip.</li></ul><p>On a phone, press and hold to drag.</p>`],
+ place:['Place your charms',`<ul><li><b>Tap</b> a charm below and it drops into the next plain link, or the link you selected.</li><li><b>Drag</b> a charm onto any link, or drag links along the bracelet to reorder them.</li><li><b>Remove</b> a charm by dragging it off the bracelet, or tap it and use the buttons.</li><li><b>+ Link / − Link</b> adds or takes away plain links. <b>Undo</b> fixes a slip, and <b>Clear all</b> starts you fresh.</li></ul><p>On a phone, press and hold to drag.</p>`],
  size:['Get the size right',`<p>Each link is about ¼", so the bracelet grows as you add links. The ruler shows the finished length.</p><p>Pick <b>your wrist size</b> and we add ½" so it moves comfortably, then tell you how many links to add or take away.</p><p>To measure, wrap a soft tape or a strip of paper snug around your wrist bone.</p>`],
  keep:['What happens to plain links',`<ul><li><b>Moves to the end:</b> the charm adds a link, so the bracelet gets about ¼" longer with each charm.</li><li><b>Ships as a spare:</b> the charm replaces a plain link so the size stays put, and the plain link comes in the box for later.</li></ul><p>Either way you keep every link, and the tool in the box lets you swap them any time.</p>`],
  charms:['Choose your charms',`<ul><li>Switch between <b>Gold</b> and <b>Silver</b> charms at the top. Every tile shows its price.</li><li>Browse by category or search, like "heart" or "June".</li><li><b>Spell a name</b> drops letter charms in order, starting at the selected link.</li><li>Dangles hang below the bracelet. The Double Engravable takes two links.</li></ul>`],
