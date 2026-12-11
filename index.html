@@ -57,9 +57,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,.slot:focus-visibl
   <div class="brand">JSF Watch Co. · Maglia</div>
   <h1>Build your Maglia charm bracelet</h1>
   <p>Italian-style charm links, 9 mm each. Pick your base, then drag or tap charms into the links. The ruler shows your size and the total updates as you go.</p>
+  <button class="how" type="button" id="howBtn"><span aria-hidden="true">?</span> How it works</button>
  </div>
  <div>
-  <div style="font-size:13px;color:var(--soft);margin-bottom:6px">1 · Base color</div>
+  <div class="steplab" style="margin-bottom:6px">1 · Base color <button class="info" type="button" data-help="base" aria-label="Help: base color">i</button></div>
   <div class="bases" id="bases"></div>
  </div>
 </header>
@@ -113,7 +114,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
 </style>
 <section class="wrap stage" aria-label="Your bracelet">
  <div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 2px 8px;gap:12px">
-  <div style="font-size:13px;color:var(--soft)">2 · Place charms</div>
+  <div class="steplab">2 · Place charms <button class="info" type="button" data-help="place" aria-label="Help: placing charms">i</button></div>
   <div style="font-size:13px;color:var(--soft)" id="count"></div>
  </div>
  <div class="tray" id="tray"><div class="strip" id="strip"></div></div>
@@ -153,13 +154,13 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
 </style>
  <div class="meter" id="meter">
   <div class="mhead">
-   <div class="big" id="len"></div>
+   <div style="display:flex;align-items:center;gap:8px"><div class="big" id="len"></div><button class="info" type="button" data-help="size" aria-label="Help: sizing">i</button></div>
    <div class="fit" id="fit"></div>
   </div>
   <div class="ruler" id="ruler"></div>
   <div class="bands" id="bands"></div>
   <div class="sizes"><span class="lab">Your wrist:</span><span id="sizes" style="display:contents"></span><span class="wtip">Measure snug at the wrist bone. We add ½" so it moves comfortably.</span></div>
-  <div class="sizes"><span class="lab">When a charm goes in, the plain link:</span><span id="keep" style="display:contents"></span></div>
+  <div class="sizes"><span class="lab">When a charm goes in, the plain link: <button class="info" type="button" data-help="keep" aria-label="Help: plain links">i</button></span><span id="keep" style="display:contents"></span></div>
   <div class="need" id="need" hidden style="margin-top:8px"></div>
  </div>
 </section>
@@ -188,10 +189,34 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
 .tag{position:absolute;top:5px;right:5px;font-size:10.5px;padding:1px 6px;border-radius:99px;background:var(--cream);color:var(--soft)}
 .empty{padding:30px;text-align:center;color:var(--soft)}
 </style>
+<style>
+.steplab{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:6px}
+.info{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid var(--gold);background:var(--card);color:var(--goldink);font:italic 700 13px/1 Georgia,serif;cursor:pointer;vertical-align:middle;position:relative}
+.info::before{content:"";position:absolute;inset:-11px}
+.info:hover,.info[aria-expanded=true]{background:var(--gold);color:#fff}
+h2 .info{margin-left:6px;transform:translateY(-3px)}
+.how{margin-top:12px;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border-radius:99px;border:1.5px solid var(--gold);background:var(--card);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer}
+.how span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#fff;font-weight:700;font-size:12px}
+.how:hover{background:var(--cream)}
+.pop{position:fixed;z-index:60;width:min(330px,calc(100vw - 24px));background:#0E2445;color:#FCFAF6;border-radius:14px;padding:14px 16px 12px;box-shadow:0 18px 40px -8px rgb(0 0 0/.45);font-size:14px;line-height:1.5;opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s;pointer-events:none}
+.pop.on{opacity:1;transform:none;pointer-events:auto}
+.pop h3{margin:0 0 6px;font:600 17px/1.3 "Playfair Display",Georgia,serif;color:#E9CF8F;padding-right:24px}
+.pop p{margin:0 0 6px}.pop ul{margin:0 0 6px;padding-left:18px}.pop li{margin:2px 0}.pop b{color:#fff}
+.pop .x{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:8px;background:none;color:#FCFAF6;font-size:20px;line-height:1;cursor:pointer}
+.pop .x:hover{background:rgb(255 255 255/.1)}
+.pop .nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.pop .nav small{color:rgb(252 250 246/.6);font-size:12px}
+.pop .nav button{min-height:36px;padding:0 14px;border-radius:9px;border:1px solid rgb(255 255 255/.3);background:none;color:inherit;font-size:13.5px;cursor:pointer}
+.pop .nav button.go{background:#E9CF8F;border-color:#E9CF8F;color:#0E2445;font-weight:600}
+.spot{position:relative;z-index:55;box-shadow:0 0 0 4px #E9CF8F,0 0 0 9999px rgb(14 36 69/.45)!important;border-radius:16px;transition:box-shadow .2s}
+@media(max-width:600px){.pop{left:12px!important;right:12px;width:auto}}
+@media(prefers-reduced-motion:reduce){.pop{transition:none}}
+</style>
+<div class="pop" id="pop" role="dialog" aria-live="polite" hidden></div>
 <main class="wrap lower">
  <section class="panel" aria-label="Charms">
   <div class="dhead">
-   <h2>3 · Choose charms</h2>
+   <h2>3 · Choose charms <button class="info" type="button" data-help="charms" aria-label="Help: choosing charms">i</button></h2>
    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <div class="seg" role="group" aria-label="Charm finish"><button data-fin="g">Gold charms</button><button data-fin="s">Silver charms</button></div>
     <input class="search" id="q" type="search" placeholder="Search charms" aria-label="Search charms">
@@ -237,7 +262,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
  <aside class="panel sum" aria-label="Your build">
-  <h2>Your build</h2>
+  <h2>Your build <button class="info" type="button" data-help="build" aria-label="Help: your build and bundles">i</button></h2>
   <div id="sum"></div>
   <div class="tool"><img src="charms/sizing-tool.webp" alt="Italian charm bracelet sizing tool"><div><b>Sizing tool included</b><br>Every bracelet ships with a link tool, so swapping charms and spare links at home takes seconds.</div></div>
   <div class="sumbtns">
@@ -479,6 +504,52 @@ $('cart').onclick=()=>{if(cartBusy)return;
   setTimeout(()=>{if(cartBusy){cartBusy=false;$('cart').disabled=false}},20000)};
 $('sum').addEventListener('click',async e=>{const b=e.target.closest('[data-code]');if(!b)return;
   try{await navigator.clipboard.writeText(b.dataset.code);toast(b.dataset.code+' copied. Paste it at checkout.')}catch(_){toast('Code: '+b.dataset.code)}});
+
+// ---- Floating help: (i) explainers on each step + a first-visit "How it works" tour ----
+const HELP={
+ base:['Pick your base',`<p>Every Maglia bracelet starts with <b>18 plain links</b> on stretch bands, about 6.5", and ships with a link tool for swapping charms at home.</p><ul><li><b>Silver:</b> polished stainless steel</li><li><b>Gold:</b> 18K gold PVD plating over stainless steel</li><li><b>Two-tone:</b> steel faces with gold-plated edges</li></ul><p>Gold or silver charms work on any base. Mixing is half the fun.</p>`],
+ place:['Place your charms',`<ul><li><b>Tap</b> a charm below and it drops into the next plain link, or the link you selected.</li><li><b>Drag</b> a charm onto any link, or drag links along the bracelet to reorder them.</li><li><b>Remove</b> a charm by dragging it off the bracelet, or tap it and use the buttons.</li><li><b>+ Link / − Link</b> adds or takes away plain links. <b>Undo</b> fixes a slip.</li></ul><p>On a phone, press and hold to drag.</p>`],
+ size:['Get the size right',`<p>Each link is about ¼", so the bracelet grows as you add links. The ruler shows the finished length.</p><p>Pick <b>your wrist size</b> and we add ½" so it moves comfortably, then tell you how many links to add or take away.</p><p>To measure, wrap a soft tape or a strip of paper snug around your wrist bone.</p>`],
+ keep:['What happens to plain links',`<ul><li><b>Moves to the end:</b> the charm adds a link, so the bracelet gets about ¼" longer with each charm.</li><li><b>Ships as a spare:</b> the charm replaces a plain link so the size stays put, and the plain link comes in the box for later.</li></ul><p>Either way you keep every link, and the tool in the box lets you swap them any time.</p>`],
+ charms:['Choose your charms',`<ul><li>Switch between <b>Gold</b> and <b>Silver</b> charms at the top. Every tile shows its price.</li><li>Browse by category or search, like "heart" or "June".</li><li><b>Spell a name</b> drops letter charms in order, starting at the selected link.</li><li>Dangles hang below the bracelet. The Double Engravable takes two links.</li></ul>`],
+ build:['Your build and bundles',`<p>Your total updates as you go. The more charms, the more you save on the whole bracelet:</p><ul><li><b>L'Inizio:</b> 3+ charms, 10% off</li><li><b>La Storia:</b> 6+ charms, 15% off</li><li><b>Il Completo:</b> 12+ charms, 20% off</li></ul><p>Once you earn one, your code shows here. Copy it into the promo code box at checkout.</p><p><b>Add to cart</b> sends your exact link order with the bracelet, so we build it just like this. Shipping is added at checkout.</p>`]
+};
+const TOUR=[['base','.top .bases'],['place','#tray'],['size','#meter'],['charms','.lower>.panel'],['build','.panel.sum']];
+const pop=$('pop');let popFor=null,tourAt=-1,spotEl=null;
+function placePop(r){
+  const vw=innerWidth,vh=innerHeight,w=pop.offsetWidth,h=pop.offsetHeight;
+  if(r.height>vh*.5&&vw>=900){const side=r.right+14+w<vw-8?r.right+14:(r.left-14-w>8?r.left-14-w:null);
+    if(side!==null){pop.style.left=side+'px';pop.style.top=Math.max(8,Math.min(Math.max(r.top,8)+24,vh-h-8))+'px';return}}
+  let top=r.bottom+10;if(top+h>vh-8&&r.top-h-10>8)top=r.top-h-10;top=Math.max(8,Math.min(top,vh-h-8));
+  pop.style.left=Math.max(12,Math.min(r.left+r.width/2-w/2,vw-w-12))+'px';pop.style.top=top+'px'}
+function showPop(k,anchor,nav){
+  const [t,body]=HELP[k];pop.hidden=false;
+  pop.innerHTML=`<button class="x" type="button" aria-label="Close help">×</button><h3>${t}</h3>${body}`+(nav||'');
+  if(popFor)popFor.setAttribute('aria-expanded','false');popFor=anchor.classList.contains('info')?anchor:null;if(popFor)popFor.setAttribute('aria-expanded','true');
+  placePop(anchor.getBoundingClientRect());requestAnimationFrame(()=>pop.classList.add('on'));
+  (pop.querySelector('.go')||pop.querySelector('.x')).focus({preventScroll:true})}
+function hidePop(){pop.classList.remove('on');pop.hidden=true;if(popFor){popFor.setAttribute('aria-expanded','false');popFor.focus({preventScroll:true})}popFor=null;
+  if(spotEl)spotEl.classList.remove('spot');spotEl=null;if(tourAt>=0){tourAt=-1;try{localStorage.setItem('jsf-maglia-tour','1')}catch(_){}}}
+function tour(i){
+  if(i<0||i>=TOUR.length)return hidePop();
+  tourAt=i;const [k,sel]=TOUR[i],el=document.querySelector(sel);
+  if(spotEl)spotEl.classList.remove('spot');spotEl=el;el.classList.add('spot');
+  el.scrollIntoView({block:el.offsetHeight>innerHeight*.6?'start':'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  const nav=`<div class="nav"><small>${i+1} of ${TOUR.length}</small><span style="display:flex;gap:6px">${i?'<button type="button" data-tour="-1">Back</button>':'<button type="button" data-tour="x">Skip</button>'}<button type="button" class="go" data-tour="1">${i<TOUR.length-1?'Next':'Start building'}</button></span></div>`;
+  pop.classList.remove('on');setTimeout(()=>{if(tourAt===i)showPop(k,el,nav)},380)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-help]');
+  if(b){e.preventDefault();e.stopPropagation();if(tourAt>=0)hidePop();if(popFor===b)return hidePop();showPop(b.dataset.help,b);return}
+  const t=e.target.closest('[data-tour]');if(t){const v=t.dataset.tour;return v==='x'?hidePop():tour(tourAt+(+v))}
+  if(e.target.closest('.pop .x'))return hidePop();
+  if(e.target.id==='howBtn'||e.target.closest('#howBtn'))return tour(0);
+  if(!pop.hidden&&!e.target.closest('#pop')&&tourAt<0)hidePop()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)hidePop()});
+addEventListener('scroll',()=>{if(pop.hidden||tourAt>=0||!popFor)return;const r=popFor.getBoundingClientRect();
+  if(r.bottom<0||r.top>innerHeight)hidePop();else placePop(r)},{passive:true});
+addEventListener('resize',()=>{if(!pop.hidden){const a=spotEl||popFor;if(a)placePop(a.getBoundingClientRect())}});
+try{if(!localStorage.getItem('jsf-maglia-tour'))setTimeout(()=>{if(pop.hidden)tour(0)},900)}catch(_){}
+
 $('copy').onclick=async()=>{const base=BASES.find(b=>b.k===S.base);const Q=quote();const lines=[`Maglia charm bracelet, ${base.t} base (${base.sku}) ${money(Q.base)}`,`${L()} links, ${fmt(sizeOf(L()))}`,'Link order:'];
   let k=0;S.items.forEach(it=>{const sp=spanOf(it);k+=sp;if(it.t==='c'){const c=byId[it.id];lines.push(`  ${k-sp+1}${sp>1?'-'+k:''}: ${c.name}, ${it.fin==='g'?'gold':'silver'} (${c.f[it.fin].sku}) ${money(priceOf(c,it.fin))}`)}});
   if(spares())lines.push(`Spare plain links in box: ${spares()}`);lines.push(`Fits a ${fmt(sizeOf(L())-EASE)} wrist`);lines.push('Includes sizing tool');lines.push(`Subtotal ${money(Q.sub)}`);if(Q.b)lines.push(`${Q.b.n} bundle ${Q.b.off*100}% off with code ${Q.b.code}: -${money(Q.save)}`);lines.push(`Total ${money(Q.total)} plus shipping`);
