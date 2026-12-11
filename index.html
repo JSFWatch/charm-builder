@@ -528,7 +528,7 @@ $('cart').onclick=()=>{if(cartBusy)return;
 $('sum').addEventListener('click',async e=>{const b=e.target.closest('[data-code]');if(!b)return;
   try{await navigator.clipboard.writeText(b.dataset.code);toast(b.dataset.code+' copied. Paste it at checkout.')}catch(_){toast('Code: '+b.dataset.code)}});
 
-// ---- Charm close-ups: hover a charm (tile or on the bracelet) for a big, sharp photo; phones tap the + ----
+// ---- Charm close-ups: hover a charm tile in the selection area for a big, sharp photo; phones tap the + ----
 const ZM=$('zoom'),canHover=matchMedia('(hover:hover) and (pointer:fine)');let zT=0,zEl=null;
 function zData(el){
   if(el.classList.contains('tile')){const c=byId[el.dataset.id];return c&&{c,fin:c.f[S.fin]?S.fin:(c.f.g?'g':'s')}}
@@ -544,9 +544,9 @@ function zPlace(r){const w=ZM.offsetWidth,h=ZM.offsetHeight,vw=innerWidth,vh=inn
 function zShow(el){const d=zData(el);if(!d)return;zEl=el;zFill(d,false);zPlace(el.getBoundingClientRect());requestAnimationFrame(()=>ZM.classList.add('on'))}
 function zHide(){clearTimeout(zT);zEl=null;ZM.classList.remove('on','modal');ZM.setAttribute('aria-hidden','true')}
 document.addEventListener('mouseover',e=>{if(!canHover.matches||DR||P)return;
-  const el=e.target.closest('.tile,#strip .slot');if(el===zEl)return;clearTimeout(zT);
+  const el=e.target.closest('.tile');if(el===zEl)return;clearTimeout(zT);
   if(!el){if(zEl)zHide();return}zT=setTimeout(()=>zShow(el),zEl?0:220)});
-document.addEventListener('mouseout',e=>{if(!zEl||ZM.classList.contains('modal'))return;const to=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.tile,#strip .slot');if(to!==zEl)zHide()});
+document.addEventListener('mouseout',e=>{if(!zEl||ZM.classList.contains('modal'))return;const to=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.tile');if(to!==zEl)zHide()});
 document.addEventListener('pointerdown',e=>{if(zEl&&!ZM.classList.contains('modal'))zHide()},true);
 addEventListener('scroll',()=>{if(zEl&&!ZM.classList.contains('modal'))zHide()},{passive:true});
 document.addEventListener('click',e=>{
