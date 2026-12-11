@@ -213,6 +213,26 @@ h2 .info{margin-left:6px;transform:translateY(-3px)}
 @media(prefers-reduced-motion:reduce){.pop{transition:none}}
 </style>
 <div class="pop" id="pop" role="dialog" aria-live="polite" hidden></div>
+<style>
+.zoom{position:fixed;z-index:58;width:300px;background:#fff;color:#0E2445;border-radius:16px;padding:14px;box-shadow:0 22px 48px -10px rgb(14 36 69/.45),0 0 0 1px rgb(14 36 69/.08);opacity:0;transform:scale(.96);transition:opacity .15s,transform .15s;pointer-events:none}
+.zoom.on{opacity:1;transform:none}
+.zoom .zi{height:250px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#fff}
+.zoom .zi img{max-width:100%;max-height:250px;object-fit:contain}
+.zoom .zn{margin-top:10px;font:600 17px/1.3 "Playfair Display",Georgia,serif}
+.zoom .zm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;color:#5A6679;margin-top:2px}
+.zoom .zm b{color:#0E2445;font-size:15px}
+.zoom .zx,.zoom .za{display:none}
+.zoom.modal{left:50%!important;top:50%!important;width:min(340px,calc(100vw - 32px));transform:translate(-50%,-48%) scale(.97);pointer-events:auto;box-shadow:0 0 0 9999px rgb(14 36 69/.55),0 22px 48px -10px rgb(0 0 0/.5)}
+.zoom.modal.on{transform:translate(-50%,-50%)}
+.zoom.modal .zi{height:min(300px,52vh)}.zoom.modal .zi img{max-height:min(300px,52vh)}
+.zoom.modal .zx{display:block;position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;border-radius:9px;background:#F3ECDD;color:#0E2445;font-size:20px;line-height:1}
+.zoom.modal .za{display:block;width:100%;margin-top:12px;min-height:46px;border:0;border-radius:11px;background:#13305B;color:#FCFAF6;font-size:15px;font-weight:600}
+.tile .zb{display:none}
+@media (hover:none),(pointer:coarse){.tile .zb{display:grid;place-items:center;position:absolute;top:5px;left:5px;width:26px;height:26px;border-radius:50%;background:var(--cream);color:var(--goldink);font-weight:700;font-size:17px;line-height:1;z-index:1}
+ .tile .zb::before{content:"";position:absolute;inset:-8px}}
+@media(prefers-reduced-motion:reduce){.zoom{transition:none}}
+</style>
+<div class="zoom" id="zoom" aria-hidden="true"></div>
 <main class="wrap lower">
  <section class="panel" aria-label="Charms">
   <div class="dhead">
@@ -444,7 +464,7 @@ function renderDrawer(){
   $('cats').innerHTML=[{k:'all',t:'All'},...CATS].map(c=>`<button class="chip" data-c="${c.k}" aria-pressed="${!q&&S.cat===c.k}">${esc(c.t)}</button>`).join('');
   $('spell').hidden=!(S.cat==='letters'&&!q);
   const list=CHARMS.filter(c=>q?c.name.toLowerCase().includes(q)||c.cat.includes(q):(S.cat==='all'||c.cat===S.cat));
-  $('grid').innerHTML=list.length?list.map(c=>`<button class="tile${c.span>1?' wide':''}${c.drop<1?' dangle':''}" data-id="${c.id}"><span class="im"><img src="${imgOf(c,S.fin)}" alt="" loading="lazy"></span>${esc(c.name)}<span class="pr">${money(priceOf(c,S.fin))}</span>${c.span>1?'<span class="tag">2 links</span>':c.drop<1?'<span class="tag">Dangle</span>':''}</button>`).join(''):`<div class="empty">No charms match "${esc(S.q)}".</div>`;
+  $('grid').innerHTML=list.length?list.map(c=>`<button class="tile${c.span>1?' wide':''}${c.drop<1?' dangle':''}" data-id="${c.id}"><span class="zb" role="button" tabindex="-1" aria-label="See ${esc(c.name)} up close">+</span><span class="im"><img src="${imgOf(c,S.fin)}" alt="" loading="lazy"></span>${esc(c.name)}<span class="pr">${money(priceOf(c,S.fin))}</span>${c.span>1?'<span class="tag">2 links</span>':c.drop<1?'<span class="tag">Dangle</span>':''}</button>`).join(''):`<div class="empty">No charms match "${esc(S.q)}".</div>`;
 }
 function renderMini(popAt){
   $('ms').innerHTML=S.items.map((it,i)=>{const c=it.t==='c'?byId[it.id]:null;
@@ -504,6 +524,35 @@ $('cart').onclick=()=>{if(cartBusy)return;
   setTimeout(()=>{if(cartBusy){cartBusy=false;$('cart').disabled=false}},20000)};
 $('sum').addEventListener('click',async e=>{const b=e.target.closest('[data-code]');if(!b)return;
   try{await navigator.clipboard.writeText(b.dataset.code);toast(b.dataset.code+' copied. Paste it at checkout.')}catch(_){toast('Code: '+b.dataset.code)}});
+
+// ---- Charm close-ups: hover a charm (tile or on the bracelet) for a big, sharp photo; phones tap the + ----
+const ZM=$('zoom'),canHover=matchMedia('(hover:hover) and (pointer:fine)');let zT=0,zEl=null;
+function zData(el){
+  if(el.classList.contains('tile')){const c=byId[el.dataset.id];return c&&{c,fin:c.f[S.fin]?S.fin:(c.f.g?'g':'s')}}
+  const it=S.items[+el.dataset.i];return it&&it.t==='c'?{c:byId[it.id],fin:it.fin}:null}
+function zFill(d,modal){
+  const {c,fin}=d,f=c.f[fin],extra=c.span>1?'Takes 2 links':c.drop<1?'Dangles below the bracelet':'';
+  ZM.innerHTML=`<button class="zx" type="button" aria-label="Close">×</button><div class="zi"><img src="charms/z/${f.img}" alt="${esc(c.name)}, ${fin==='g'?'gold':'silver'}"></div><div class="zn">${esc(c.name)}</div><div class="zm"><span>${fin==='g'?'18K gold PVD':'Stainless steel'}${extra?' · '+extra:''}</span><b>${money(priceOf(c,fin))}</b></div><button class="za" type="button">Add to bracelet</button>`;
+  ZM.classList.toggle('modal',!!modal);ZM.setAttribute('aria-hidden','false')}
+function zPlace(r){const w=ZM.offsetWidth,h=ZM.offsetHeight,vw=innerWidth,vh=innerHeight;let x,y;
+  if(r.right+12+w<=vw-8)x=r.right+12;else if(r.left-12-w>=8)x=r.left-12-w;
+  if(x!==undefined)y=r.top+r.height/2-h/2;else{x=Math.max(8,Math.min(r.left+r.width/2-w/2,vw-w-8));y=r.top-h-10>=8?r.top-h-10:r.bottom+10}
+  ZM.style.left=x+'px';ZM.style.top=Math.max(8,Math.min(y,vh-h-8))+'px'}
+function zShow(el){const d=zData(el);if(!d)return;zEl=el;zFill(d,false);zPlace(el.getBoundingClientRect());requestAnimationFrame(()=>ZM.classList.add('on'))}
+function zHide(){clearTimeout(zT);zEl=null;ZM.classList.remove('on','modal');ZM.setAttribute('aria-hidden','true')}
+document.addEventListener('mouseover',e=>{if(!canHover.matches||DR||P)return;
+  const el=e.target.closest('.tile,#strip .slot');if(el===zEl)return;clearTimeout(zT);
+  if(!el){if(zEl)zHide();return}zT=setTimeout(()=>zShow(el),zEl?0:220)});
+document.addEventListener('mouseout',e=>{if(!zEl||ZM.classList.contains('modal'))return;const to=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.tile,#strip .slot');if(to!==zEl)zHide()});
+document.addEventListener('pointerdown',e=>{if(zEl&&!ZM.classList.contains('modal'))zHide()},true);
+addEventListener('scroll',()=>{if(zEl&&!ZM.classList.contains('modal'))zHide()},{passive:true});
+document.addEventListener('click',e=>{
+  const zb=e.target.closest('.tile .zb');
+  if(zb){e.preventDefault();e.stopPropagation();const t=zb.closest('.tile'),d=zData(t);if(!d)return;zEl=t;zFill(d,true);requestAnimationFrame(()=>ZM.classList.add('on'));ZM.querySelector('.za').focus({preventScroll:true});return}
+  if(!ZM.classList.contains('modal'))return;
+  if(e.target.closest('#zoom .za')){const t=zEl;zHide();if(t)t.click();e.stopPropagation();return}
+  if(e.target.closest('#zoom .zx')||!e.target.closest('#zoom')){e.preventDefault();e.stopPropagation();zHide()}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&zEl)zHide()});
 
 // ---- Floating help: (i) explainers on each step + a first-visit "How it works" tour ----
 const HELP={
@@ -614,6 +663,7 @@ function endDrag(cancel){
 }
 document.addEventListener('pointerdown',e=>{
   if(e.button>0||DR)return;
+  if(e.target.closest('.tile .zb,#zoom'))return;
   const slot=e.target.closest('#strip .slot'),tile=e.target.closest('.tile');
   const src=slot?{kind:'slot',i:+slot.dataset.i,el:slot}:tile?{kind:'tile',id:tile.dataset.id,el:tile}:null;
   if(!src)return;
