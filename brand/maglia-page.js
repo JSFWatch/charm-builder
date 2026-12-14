@@ -10,7 +10,7 @@
       +'<h1>Italian-style charm bracelets, built link by link.</h1>'
       +'<p class="mg-tag">Her name, in gold.</p>'
       +'<p class="mg-body">Pick a stainless steel, 18K gold PVD or two-tone base. Then spell a name, add her birthstone and the charms that tell her story. We build it in the order you design and ship it with a link tool.</p>'
-      +'<p class="mg-price">Bases from $29, charms from $7.99</p>'
+      +'<p class="mg-price">Bases from $29, charms from $7.99, watch faces from $49</p>'
       +'<div class="mg-btns"><a class="mg-btn mg-pri" href="/charm-builder">Design yours</a><a class="mg-btn mg-sec" href="#maglia-shop">Shop the collection</a></div>'
     +'</div><div><img class="mg-photo" src="'+IMG+'a1ffc6bd-76cd-4c80-b44f-8301b770041f/maglia-bracelet-wrist.jpg?format=1000w" alt="Gold and steel Maglia charm bracelets with letter charms on a wrist"></div></div></section>'
 
@@ -18,7 +18,7 @@
       +'<p class="mg-eye">How it works</p><h2 class="mg-h2">Three steps, link by link.</h2>'
       +'<div class="mg-steps">'
         +'<div class="mg-step"><p class="mg-num">01</p><h3>Choose your base</h3><p>Stainless steel for $29, 18K gold PVD or two-tone for $39. Every base has 18 links and ships with a link tool.</p></div>'
-        +'<div class="mg-step"><p class="mg-num">02</p><h3>Add your links</h3><p>Letters, birthstones, hearts, faith, sports and more, from $7.99. Each charm takes the place of a plain link.</p></div>'
+        +'<div class="mg-step"><p class="mg-num">02</p><h3>Add your links</h3><p>Letters, birthstones, hearts, faith, sports and more, from $7.99. Each charm takes the place of a plain link. Add a watch face and it tells time too.</p></div>'
         +'<div class="mg-step"><p class="mg-num">03</p><h3>We build it for you</h3><p>We put your bracelet together in the order you designed and ship it ready to wear.</p></div>'
       +'</div></div></section>'
 
@@ -35,11 +35,12 @@
       +'<div><p class="mg-eye">Gifting</p><h2 class="mg-h2" style="margin-bottom:18px">A gift she keeps adding to.</h2>'
       +'<p class="mg-body">Start with her initial and birthstone. Add a link for every birthday, graduation and anniversary after that. New charms snap in at home with the link tool that comes in every box.</p>'
       +'<p class="mg-body">For him, or anyone who would rather carry it, the Maglia keychain holds 4 charms on a swivel clasp and key ring. No wrist size to guess.</p>'
+      +'<p class="mg-body">Want it to tell time? A Maglia watch face snaps in like a charm and takes the place of 6 plain links, so the size stays the same. 65 faces in gold tone or silver tone, from $49. Watch faces ship from our overseas partner, so a bracelet with one ships in 3 to 5 weeks.</p>'
       +'<div class="mg-btns"><a class="mg-btn mg-dark" href="/charm-builder">Start a bracelet</a><a class="mg-btn mg-out" href="/charm-builder?make=keychain">Build a keychain</a></div></div>'
     +'</div></section>'
 
     +'<section class="mg mg-shop" id="maglia-shop" aria-label="Shop Maglia"><div class="mg-in">'
-      +'<p class="mg-eye">The collection</p><h2 class="mg-h2">Shop bracelets, keychains and charms</h2>'
+      +'<p class="mg-eye">The collection</p><h2 class="mg-h2">Shop bracelets, watch faces, keychains and charms</h2>'
       +'<p>Every charm fits standard 9 mm Italian charm bracelets, so you can add to one you already own.</p>'
       +'<p class="mg-fine">Charms are popular and can sell out between your order and our build. If one does, we email you to choose: leave it out for a refund, or cancel for a full refund.</p>'
     +'</div></section>';
