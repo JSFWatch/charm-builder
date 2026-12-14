@@ -52,17 +52,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,.slot:focus-visibl
 .base svg{width:40px;height:38px}
 .base b{display:block;font-weight:600;font-size:15px;line-height:1.2}.base small{color:var(--soft);font-size:13px}
 .base[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+.seg.kind button{min-height:40px;padding:0 16px;font-size:14.5px}.seg.kind small{font-weight:400;opacity:.75;margin-left:4px}
 @media(max-width:760px){.top{grid-template-columns:1fr}.base{flex:1 1 30%;padding-right:10px}.base small{display:none}}
 </style>
 <header class="wrap top">
  <div>
   <div class="brand">JSF Watch Co. · Maglia</div>
-  <h1>Build your Maglia charm bracelet</h1>
-  <p>Italian-style charm links, 9 mm each. Pick your base, then drag or tap charms into the links. The ruler shows your size and the total updates as you go.</p>
+  <h1 id="ttl">Build your Maglia charm bracelet</h1>
+  <p id="intro">Italian-style charm links, 9 mm each. Pick your base, then drag or tap charms into the links. The ruler shows your size and the total updates as you go.</p>
   <button class="how" type="button" id="howBtn"><span aria-hidden="true">?</span> How it works</button>
  </div>
  <div>
-  <div class="steplab" style="margin-bottom:6px">1 · Base color <button class="info" type="button" data-help="base" aria-label="Help: base color">i</button></div>
+  <div class="steplab" style="margin-bottom:6px">Make a</div>
+  <div class="seg kind" id="kind" role="group" aria-label="What to make"></div>
+  <div class="steplab" style="margin:12px 0 6px">1 · Base color <button class="info" type="button" data-help="base" aria-label="Help: base color">i</button></div>
   <div class="bases" id="bases"></div>
  </div>
 </header>
@@ -106,6 +109,8 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
 .slot.pop svg{animation:none}
 .num{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:rgb(243 236 221/.55)}
 .tray.drops{padding-bottom:calc(var(--h) * 2.4)}
+.strip.kc::before,.strip.kc::after{content:'';flex:none;align-self:center;background:no-repeat center/contain}.strip.kc::before{width:calc(var(--h)*2);height:calc(var(--h)*2);margin:calc(var(--h)*-.5) -4px calc(var(--h)*-.5) 0}.strip.kc::after{width:calc(var(--h)*1.75);height:calc(var(--h)*1.02);margin-left:-2px}.strip.kc.g::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f6e2a8'/%3E%3Cstop offset='.5' stop-color='%23d1ad5f'/%3E%3Cstop offset='1' stop-color='%238a6a2c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='url(%23a)' stroke-width='9'/%3E%3Ccircle cx='50' cy='50' r='36' fill='none' stroke='%238a6a2c' stroke-opacity='.5' stroke-width='1.5'/%3E%3C/svg%3E")}.strip.kc.g::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 70'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f6e2a8'/%3E%3Cstop offset='.5' stop-color='%23d1ad5f'/%3E%3Cstop offset='1' stop-color='%238a6a2c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='25' width='22' height='20' rx='3' fill='url(%23a)'/%3E%3Ccircle cx='30' cy='35' r='9' fill='none' stroke='url(%23a)' stroke-width='5'/%3E%3Cpath d='M44 35c0-17 16-27 36-27 20 0 34 11 34 27s-14 27-34 27c-20 0-36-10-36-27z' fill='none' stroke='url(%23a)' stroke-width='9'/%3E%3Cpath d='M60 18c8-5 22-5 32 1' fill='none' stroke='%238a6a2c' stroke-width='3'/%3E%3C/svg%3E")}.strip.kc.s::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f4f6f8'/%3E%3Cstop offset='.5' stop-color='%23c3c8cf'/%3E%3Cstop offset='1' stop-color='%236f7680'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='url(%23a)' stroke-width='9'/%3E%3Ccircle cx='50' cy='50' r='36' fill='none' stroke='%236f7680' stroke-opacity='.5' stroke-width='1.5'/%3E%3C/svg%3E")}.strip.kc.s::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 70'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f4f6f8'/%3E%3Cstop offset='.5' stop-color='%23c3c8cf'/%3E%3Cstop offset='1' stop-color='%236f7680'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='25' width='22' height='20' rx='3' fill='url(%23a)'/%3E%3Ccircle cx='30' cy='35' r='9' fill='none' stroke='url(%23a)' stroke-width='5'/%3E%3Cpath d='M44 35c0-17 16-27 36-27 20 0 34 11 34 27s-14 27-34 27c-20 0-36-10-36-27z' fill='none' stroke='url(%23a)' stroke-width='9'/%3E%3Cpath d='M60 18c8-5 22-5 32 1' fill='none' stroke='%236f7680' stroke-width='3'/%3E%3C/svg%3E")}.tray.kc{padding-top:calc(var(--h)*.55 + 22px);padding-bottom:calc(var(--h)*.55 + 24px)}.kcnote{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--soft);display:flex;gap:14px;align-items:center}.kcnote img{width:72px;height:72px;object-fit:cover;border-radius:10px;flex:none}.kcnote b{color:var(--ink)}
+
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 2px 0}
 .hint{flex:1 1 260px;font-size:14px;color:var(--soft)}.hint b{color:var(--ink);font-weight:600}
 .btns{display:flex;gap:6px;flex-wrap:wrap}
@@ -156,6 +161,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
 .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#FCFAF6}
 @media(max-width:600px){.bands{height:50px}.meter{padding:10px 10px 8px}.sizes .lab{flex-basis:100%}}
 </style>
+ <div class="kcnote" id="kcnote" hidden><img src="charms/keychain.webp" alt="Maglia charm keychain"><div><b>4 Italian-style charm links</b> on a swivel lobster clasp with a 1¼" split key ring. Clips to a bag strap, belt loop or lanyard. Every charm you add swaps out a plain link, and the plain links ship in the box as spares.</div></div>
  <div class="meter" id="meter">
   <div class="mhead">
    <div style="display:flex;align-items:center;gap:8px"><div class="big" id="len"></div><button class="info" type="button" data-help="size" aria-label="Help: sizing">i</button></div>
@@ -293,7 +299,7 @@ h2 .info{margin-left:6px;transform:translateY(-3px)}
  <aside class="panel sum" aria-label="Your build">
   <h2>Your build <button class="info" type="button" data-help="build" aria-label="Help: your build and bundles">i</button></h2>
   <div id="sum"></div>
-  <div class="tool"><img src="charms/sizing-tool.webp" alt="Italian charm bracelet sizing tool"><div><b>Sizing tool included</b><br>Every bracelet ships with a link tool, so swapping charms and spare links at home takes seconds.</div></div>
+  <div class="tool" id="toolcard"><img src="charms/sizing-tool.webp" alt="Italian charm bracelet sizing tool"><div><b>Sizing tool included</b><br>Every bracelet ships with a link tool, so swapping charms and spare links at home takes seconds.</div></div>
   <div class="sumbtns">
    <label class="policy" id="policy"><input type="checkbox" id="agree"><span><b>Sold-out policy.</b> Maglia charms are popular, so one can sell out between your order and when we build it. If that happens, we'll email you to choose: leave that charm out and get it refunded, or cancel the whole order for a full refund. If we don't hear back within 72 hours, we cancel the order and refund it in full. <b>I understand and accept.</b></span></label>
    <button class="btn dark wide" id="cart">Add to cart</button>
@@ -301,7 +307,7 @@ h2 .info{margin-left:6px;transform:translateY(-3px)}
    <button class="btn" id="clear">Clear charms</button>
    <button class="btn" id="reset">Start over</button>
   </div>
-  <p class="note">Your link order rides along with the bracelet, so we build it exactly like this. Shipping is added at checkout.</p>
+  <p class="note" id="sumnote">Your link order rides along with the bracelet, so we build it exactly like this. Shipping is added at checkout.</p>
  </aside>
 </main>
 <div class="mini" id="mini" aria-hidden="true"><div class="ms" id="ms"></div><div class="mt" id="mt"></div><button id="mtop" tabindex="-1">Edit</button></div>
@@ -314,19 +320,23 @@ window.CHARMS=[{"name":"Letter A","cat":"letters","span":1,"drop":1,"f":{"g":{"i
 </script>
 <script>
 {
-const MAXL=30, MINL=14, STOCK=18;
+let MAXL=30, MINL=14, STOCK=18;
 const BASES=[{k:'s',t:'Silver',d:'Stainless steel',sku:'JCB-S'},{k:'g',t:'Gold',d:'18K gold PVD',sku:'JCB-G'},{k:'m',t:'Two-tone',d:'Steel + gold rails',sku:'JCB-T'}];
+const KBASES=[{k:'s',t:'Silver',d:'Stainless steel',sku:'JCK-S'},{k:'g',t:'Gold',d:'18K gold PVD',sku:'JCK-G'}];  // charm keychain, 4 links
+const isK=()=>S.kind==='k',bases=()=>isK()?KBASES:BASES,baseOf=()=>bases().find(b=>b.k===S.base)||bases()[0],noun=()=>isK()?'keychain':'bracelet',KP=()=>isK()?'spare':S.keep;
+function applyKind(){const k=isK();STOCK=k?4:18;MAXL=k?4:30;MINL=k?4:14;if(k&&S.base==='m')S.base='g'}
 const WRISTS=[6,6.5,7,7.5,8,8.5,9], EASE=0.5;  // bracelet = wrist + 1/2"
 const BANDS=[{r:0,l:'S',a:6.5,b:7},{r:0,l:'M',a:7,b:7.5},{r:0,l:'L',a:7.5,b:8},{r:1,l:'S',a:7,b:7.5},{r:1,l:'M',a:8,b:8.5},{r:1,l:'L',a:8.5,b:9}];
 const RMIN=6,RMAX=10;
-const PRICE={base:{s:29,g:39,m:39},tier:{A:{s:7.99,g:9.99},B:{s:10.99,g:12.99},C:{s:12.99,g:14.99},D:{s:14.99,g:19}}};
+const PRICE={base:{s:29,g:39,m:39},kbase:{s:29,g:39},tier:{A:{s:7.99,g:9.99},B:{s:10.99,g:12.99},C:{s:12.99,g:14.99},D:{s:14.99,g:19}}};
 const KEEP=6,boxOf=n=>n>=KEEP?'keepsake case':'paper box';
 const BUNDLES=[{n:"L'Inizio",min:3,off:.10,code:'INIZIO10'},{n:'La Storia',min:6,off:.15,code:'LASTORIA15'},{n:'Il Completo',min:12,off:.20,code:'COMPLETO20'}];
+const bun=()=>isK()?BUNDLES.slice(0,1):BUNDLES;
 const money=v=>'$'+(Math.round(v*100)%100===0?String(Math.round(v)):v.toFixed(2));
 const priceOf=(c,fin)=>PRICE.tier[c.t||'B'][fin==='g'?'g':'s'];
-function quote(){const ch=S.items.filter(it=>it.t==='c'),base=PRICE.base[S.base];
+function quote(){const ch=S.items.filter(it=>it.t==='c'),base=(isK()?PRICE.kbase:PRICE.base)[S.base];
   const sub=Math.round((base+ch.reduce((a,it)=>a+priceOf(byId[it.id],it.fin),0))*100)/100,n=ch.length;
-  const b=[...BUNDLES].reverse().find(x=>n>=x.min)||null,next=BUNDLES.find(x=>n<x.min)||null;
+  const b=[...bun()].reverse().find(x=>n>=x.min)||null,next=bun().find(x=>n<x.min)||null;
   const save=b?Math.round(sub*b.off*100)/100:0;return{base,sub,n,b,next,save,total:Math.round((sub-save)*100)/100}}
 const byId=Object.fromEntries(CHARMS.map(c=>[c.id,c]));
 const $=id=>document.getElementById(id);
@@ -334,16 +344,22 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const sizeOf=L=>2+0.25*L;           // supplier chart: 20 links = 7", +2 links per half inch
 const linksFor=s=>Math.round((s-2)*4);
 const fmt=n=>(Math.round(n*100)/100).toString()+'"';
-let S={base:'g',fin:'g',items:[],sel:null,target:null,cat:'letters',q:'',keep:'end'};
 const hist=[];
+let S={kind:'b',stash:{},base:'g',fin:'g',items:[],sel:null,target:null,cat:'letters',q:'',keep:'end'};
 const plain=()=>({t:'p'});
 const spanOf=it=>it.t==='c'?byId[it.id].span:1;
 const L=()=>S.items.reduce((a,it)=>a+spanOf(it),0);
 function fresh(){S.items=Array.from({length:STOCK},plain);S.sel=null}
 try{const v=JSON.parse(localStorage.getItem('jsf-charm-builder-v1')||'null');if(v&&Array.isArray(v.items)){Object.assign(S,v);S.items=S.items.filter(it=>it.t==='p'||byId[it.id]);S.sel=null}}catch(e){}
+if(S.kind!=='k')S.kind='b';if(!S.stash||typeof S.stash!=='object')S.stash={};
+function switchKind(k){if(k!=='k')k='b';if(k===S.kind)return false;S.stash[S.kind]={base:S.base,items:S.items,target:S.target};S.kind=k;applyKind();const st=S.stash[k];
+  if(st&&Array.isArray(st.items)&&st.items.length){S.base=st.base;S.items=st.items.filter(it=>it.t==='p'||byId[it.id]);S.target=st.target||null}else{fresh();S.target=null}
+  applyKind();S.sel=null;hist.length=0;return true}
+{const mk=new URLSearchParams(location.search).get('make');applyKind();if(mk)switchKind(/^key/i.test(mk)?'k':'b')}
+applyKind();
 if(!S.items.length)fresh();
 {let extra=S.items.filter(it=>it.t==='p').length-STOCK;for(let k=S.items.length-1;k>=0&&extra>0;k--)if(S.items[k].t==='p'){S.items.splice(k,1);extra--}}
-function save(){try{localStorage.setItem('jsf-charm-builder-v1',JSON.stringify({base:S.base,fin:S.fin,items:S.items,target:S.target,cat:S.cat,keep:S.keep}))}catch(e){}}
+function save(){try{localStorage.setItem('jsf-charm-builder-v1',JSON.stringify({kind:S.kind,stash:S.stash,base:S.base,fin:S.fin,items:S.items,target:S.target,cat:S.cat,keep:S.keep}))}catch(e){}}
 function snap(){hist.push(JSON.stringify({base:S.base,items:S.items,sel:S.sel,target:S.target,keep:S.keep}));if(hist.length>60)hist.shift()}
 function undo(){const v=hist.pop();if(!v)return;Object.assign(S,JSON.parse(v));render()}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -364,14 +380,14 @@ function place(id,opts={}){
   else{
     const old=S.items[t];S.items[t]=item;
     if(old.t==='p'){
-      if(S.keep==='end'){S.items.push(plain());moved='end'}
+      if(KP()==='end'){S.items.push(plain());moved='end'}
       else{moved='spare';
         for(let k=1;k<c.span;k++){const j=S.items[t+1]?.t==='p'?t+1:S.items[t-1]?.t==='p'?t-1:lastPlain(t);if(j<0)break;S.items.splice(j,1);if(j<t)t--}}
     }else if(spanOf(old)>c.span&&plainCount()<STOCK)S.items.splice(t+1,0,plain());
   }
   if(L()>MAXL){
     while(L()>MAXL){const j=lastPlain(t);if(j<0)break;S.items.splice(j,1);if(j<t)t--}
-    if(L()>MAXL){undo();toast('That passes 30 links (9.5"). Swap a charm instead.');return false}
+    if(L()>MAXL){undo();toast(isK()?'All 4 links are taken. Tap a charm on the keychain to swap it.':'That passes 30 links (9.5"). Swap a charm instead.');return false}
     moved='cap';
   }
   if(explicit||opts.chain){const n=nextPlain(t+1);S.sel=n==null?(opts.chain?S.items.length:null):n}
@@ -381,11 +397,11 @@ function place(id,opts={}){
 }
 const linkNo=i=>S.items.slice(0,i).reduce((a,it)=>a+spanOf(it),0)+1;
 function removeSel(){const i=S.sel;if(i==null||S.items[i].t!=='c')return;snap();const n=spanOf(S.items[i]);
-  if(S.keep==='end')S.items.splice(i,1);else S.items.splice(i,1,...Array.from({length:Math.min(n,spares())},plain));
+  if(KP()==='end')S.items.splice(i,1);else S.items.splice(i,1,...Array.from({length:Math.min(n,spares())},plain));
   S.sel=null;render()}
 function move(d){const i=S.sel,j=i+d;if(i==null||j<0||j>=S.items.length)return;snap();[S.items[i],S.items[j]]=[S.items[j],S.items[i]];S.sel=j;render()}
 function addLink(){if(!spares())return toast(`All ${STOCK} plain links are on. Add charms to go bigger.`);if(L()>=MAXL)return toast('30 links (9.5") is the max.');snap();S.items.push(plain());render();toast('Spare link back on the bracelet')}
-function dropLink(){if(L()<=MINL)return toast('That is as small as it goes.');const i=lastPlain();
+function dropLink(){if(L()<=MINL)return toast(isK()?'A keychain always has 4 links.':'That is as small as it goes.');const i=lastPlain();
   if(i<0)return toast('No plain links left to take off. Remove a charm instead.');snap();S.items.splice(i,1);if(S.sel!=null&&S.sel>=S.items.length)S.sel=null;render();toast('Plain link moved to the box as a spare')}
 function fitTo(n){snap();while(L()<n&&spares()>0&&L()<MAXL)S.items.push(plain());
   while(L()>n){const i=lastPlain();if(i<0)break;S.items.splice(i,1)}
@@ -396,7 +412,8 @@ function imgOf(c,fin){const f=c.f[fin]||c.f.g||c.f.s;return 'charms/'+f.img}
 function renderStrip(popAt){
   const tray=$('tray'),n=L();
   const avail=tray.clientWidth-36;
-  let w=Math.max(innerWidth<600?32:36,Math.min(64,Math.floor(avail/n)));
+  let w=Math.max(innerWidth<600?32:36,Math.min(64,Math.floor(avail/(isK()?n+3.9:n))));
+  tray.classList.toggle('kc',isK());$('strip').className='strip'+(isK()?' kc '+(S.base==='s'?'s':'g'):'');
   const h=Math.round(w/1.06);
   tray.style.setProperty('--w',w+'px');tray.style.setProperty('--h',h+'px');
   let k=0;
@@ -419,11 +436,12 @@ function renderBar(){
     $('hint').innerHTML=`<b>Link ${linkNo(i)}: ${esc(c.name)}</b>, ${it.fin==='g'?'gold':'silver'}. Pick another charm to swap it.`;
     $('selbtns').innerHTML=`<button class="btn" data-a="l" ${i===0?'disabled':''}>◀ Move</button><button class="btn" data-a="r" ${i===S.items.length-1?'disabled':''}>Move ▶</button><button class="btn" data-a="x">Remove</button>`;
   }else if(it){$('hint').innerHTML=`<b>Link ${linkNo(i)} selected.</b> Pick a charm to put it here.`;$('selbtns').innerHTML=`<button class="btn" data-a="d">Done</button>`}
-  else{$('hint').innerHTML=n-cl===0?'No plain links left on the bracelet. New charms add a link and make it bigger.':'Drag a charm onto any link, or just tap it. Drag links to reorder, or off the tray to remove.'+(S.keep==='end'?' Each charm adds a link.':' Swapped plain links ship as spares.');$('selbtns').innerHTML=''}
-  $('undo').disabled=!hist.length;$('clearall').disabled=!S.items.some(it=>it.t==='c')&&n===STOCK&&!S.target;$('plus').disabled=n>=MAXL||!spares();$('minus').disabled=n<=MINL||!plainCount();
+  else{$('hint').innerHTML=isK()?(n-cl===0?'All 4 links have charms. Tap one to swap it, or drag it off to remove it.':'Drag a charm onto any link, or just tap it. Drag links to reorder, or off the tray to remove. Swapped plain links ship as spares.'):n-cl===0?'No plain links left on the bracelet. New charms add a link and make it bigger.':'Drag a charm onto any link, or just tap it. Drag links to reorder, or off the tray to remove.'+(KP()==='end'?' Each charm adds a link.':' Swapped plain links ship as spares.');$('selbtns').innerHTML=''}
+  $('plus').hidden=$('minus').hidden=isK();$('undo').disabled=!hist.length;$('clearall').disabled=!S.items.some(it=>it.t==='c')&&n===STOCK&&!S.target;$('plus').disabled=n>=MAXL||!spares();$('minus').disabled=n<=MINL||!plainCount();
 }
 const pct=s=>((s-RMIN)/(RMAX-RMIN)*100);
 function renderMeter(){
+  $('meter').hidden=isK();$('kcnote').hidden=!isK();if(isK())return;
   const n=L(),s=sizeOf(n);
   $('len').innerHTML=`${fmt(s)}<small>${n} links · fits ${/^8/.test(fmt(s-EASE))?'an':'a'} ${fmt(s-EASE)} wrist</small>`;
   const w=BANDS.filter(b=>b.r===0&&s>=b.a&&s<=b.b).map(b=>b.l),m=BANDS.filter(b=>b.r===1&&s>=b.a&&s<=b.b).map(b=>b.l);
@@ -445,33 +463,38 @@ function renderMeter(){
     const b=(txt,attr='data-fit')=>` <button class="btn" ${attr} style="min-height:32px;margin-left:4px">${txt}</button>`;
     if(d>0){const sp=Math.min(d,spares());need.innerHTML=head+`You're at ${n}, so add ${pl(d,'more charm')}`+(sp?`, or${b(`put ${pl(sp,'spare link')} back on`)}`:'.')}
     else if(d<0){const pc=Math.min(-d,plainCount());need.innerHTML=head+`You're ${pl(-d,'link')} over.`+(pc?b(`Move ${pl(pc,'plain link')} to the box`):' Remove a charm or two.')}
-    else need.innerHTML=head+`You're right on it.`+(S.keep==='end'?` New charms will add links, so${b('ship swapped links as spares','data-keep="spare"')} to hold the size.`:' New charms swap out plain links, so the size holds.')}
+    else need.innerHTML=head+`You're right on it.`+(KP()==='end'?` New charms will add links, so${b('ship swapped links as spares','data-keep="spare"')} to hold the size.`:' New charms swap out plain links, so the size holds.')}
   else need.hidden=true;
 }
 function renderSum(){
-  const base=BASES.find(b=>b.k===S.base),n=L(),Q=quote();
+  const base=baseOf(),n=L(),Q=quote(),K=isK();$('toolcard').hidden=K;
+  $('sumnote').textContent=`Your link order rides along with the ${noun()}, so we build it exactly like this. Shipping is added at checkout.`;
   const counts=new Map();
   S.items.forEach(it=>{if(it.t!=='c')return;const k=it.id+'|'+it.fin;counts.set(k,(counts.get(k)||0)+1)});
   const cl=S.items.reduce((a,it)=>a+(it.t==='c'?spanOf(it):0),0),pl=n-cl;
-  let h=`<div class="bundles">${BUNDLES.map(x=>`<div class="bd${Q.b===x?' on':''}"><b>${esc(x.n)}</b>${x.min}+ charms<br>${x.off*100}% off${x.min>=KEEP?'<br>+ keepsake case':''}</div>`).join('')}</div>`;
-  h+=`<div class="nudge">${Q.next?`Add ${Q.next.min-Q.n} more charm${Q.next.min-Q.n===1?'':'s'} for <b>${esc(Q.next.n)}</b>, ${Q.next.off*100}% off the whole bracelet${Q.next.min===KEEP?' and our marble keepsake case':''}.`:`<b>Il Completo</b> unlocked, 20% off the whole bracelet.`}</div>`;
-  h+=`<div class="line"><svg style="width:34px;height:32px;flex:none" aria-hidden="true"><use href="#link-${S.base}"/></svg><div class="nm">Maglia base, ${base.t.toLowerCase()}<small>${esc(base.sku)} · ${STOCK} links + sizing tool</small></div><span class="q">${money(Q.base)}</span></div>`;
+  let h=`<div class="bundles"${K?' style="grid-template-columns:1fr"':''}>${bun().map(x=>`<div class="bd${Q.b===x?' on':''}"><b>${esc(x.n)}</b>${x.min}+ charms<br>${x.off*100}% off${x.min>=KEEP?'<br>+ keepsake case':''}</div>`).join('')}</div>`;
+  h+=`<div class="nudge">${Q.next?`Add ${Q.next.min-Q.n} more charm${Q.next.min-Q.n===1?'':'s'} for <b>${esc(Q.next.n)}</b>, ${Q.next.off*100}% off the whole ${noun()}${Q.next.min===KEEP?' and our marble keepsake case':''}.`:`<b>${esc(Q.b.n)}</b> unlocked, ${Q.b.off*100}% off the whole ${noun()}.`}</div>`;
+  h+=K?`<div class="line"><svg style="width:34px;height:32px;flex:none" aria-hidden="true"><use href="#link-${S.base}"/></svg><div class="nm">Maglia keychain, ${base.t.toLowerCase()}<small>${esc(base.sku)} · 4 links, clasp and key ring</small></div><span class="q">${money(Q.base)}</span></div>`:`<div class="line"><svg style="width:34px;height:32px;flex:none" aria-hidden="true"><use href="#link-${S.base}"/></svg><div class="nm">Maglia base, ${base.t.toLowerCase()}<small>${esc(base.sku)} · ${STOCK} links + sizing tool</small></div><span class="q">${money(Q.base)}</span></div>`;
   [...counts].forEach(([k,q])=>{const [id,fin]=k.split('|'),c=byId[id],f=c.f[fin],p=priceOf(c,fin);
     h+=`<div class="line"><img src="${imgOf(c,fin)}" alt=""><div class="nm">${esc(c.name)}, ${fin==='g'?'gold':'silver'}${c.span>1?' (2 links)':''}<small>${esc(f.sku)} · ${q} × ${money(p)}</small></div><span class="q">${money(p*q)}</span></div>`});
   if(!counts.size)h+=`<div class="line" style="color:var(--soft)">No charms yet.</div>`;
-  h+=`<div class="line"><div class="nm">Plain links on the bracelet</div><span class="q">${pl}</span></div>`;
+  h+=`<div class="line"><div class="nm">Plain links on the ${noun()}</div><span class="q">${pl}</span></div>`;
   if(spares())h+=`<div class="line"><div class="nm">Spare plain links in the box<small>Swap them back in anytime</small></div><span class="q">×${spares()}</span></div>`;
-  h+=`<div class="line"><div class="nm"><b>Finished size</b><small>Fits a ${fmt(sizeOf(n)-EASE)} wrist</small></div><span class="q">${fmt(sizeOf(n))} · ${n} links</span></div>`;
-  h+=Q.n>=KEEP?`<div class="line"><div class="nm"><b>Ships in our marble keepsake case</b><small>Velvet lined, with a latch, made to keep</small></div><span class="q">Included</span></div>`:`<div class="line"><div class="nm"><b>Ships in our blue gift box</b><small>6 or more charms ship in the marble keepsake case</small></div><span class="q">Included</span></div>`;
+  h+=K?`<div class="line"><div class="nm"><b>Finished keychain</b><small>Swivel lobster clasp and a 1¼" split key ring</small></div><span class="q">4 links</span></div>`:`<div class="line"><div class="nm"><b>Finished size</b><small>Fits a ${fmt(sizeOf(n)-EASE)} wrist</small></div><span class="q">${fmt(sizeOf(n))} · ${n} links</span></div>`;
+  h+=K?`<div class="line"><div class="nm"><b>Ships in our blue gift box</b><small>Ready to give</small></div><span class="q">Included</span></div>`:Q.n>=KEEP?`<div class="line"><div class="nm"><b>Ships in our marble keepsake case</b><small>Velvet lined, with a latch, made to keep</small></div><span class="q">Included</span></div>`:`<div class="line"><div class="nm"><b>Ships in our blue gift box</b><small>6 or more charms ship in the marble keepsake case</small></div><span class="q">Included</span></div>`;
   h+=`<div class="line"><div class="nm">Subtotal</div><span class="q">${money(Q.sub)}</span></div>`;
   if(Q.b)h+=`<div class="line sv"><div class="nm">${esc(Q.b.n)} bundle, ${Q.b.off*100}% off<small>With code ${Q.b.code} at checkout</small></div><span class="q">−${money(Q.save)}</span></div>`;
   h+=`<div class="line ltot"><div class="nm">Total</div><span class="q">${money(Q.total)}</span></div>`;
   if(Q.b)h+=`<div class="code"><div><small>Your bundle code</small><b>${Q.b.code}</b></div><button class="btn" data-code="${Q.b.code}">Copy code</button><p>Paste it in the promo code box at checkout to take ${Q.b.off*100}% off.</p></div>`;
   $('sum').innerHTML=h;
 }
-function renderBases(){$('bases').innerHTML=BASES.map(b=>`<button class="base" data-b="${b.k}" aria-pressed="${S.base===b.k}"><svg aria-hidden="true"><use href="#link-${b.k}"/></svg><span><b>${b.t} · ${money(PRICE.base[b.k])}</b><small>${b.d}</small></span></button>`).join('')}
+function renderBases(){const K=isK();
+  $('kind').innerHTML=[['b','Bracelet'],['k','Keychain','4 charms']].map(([k,t,x])=>`<button data-k="${k}" aria-pressed="${S.kind===k}">${t}${x?`<small>${x}</small>`:''}</button>`).join('');
+  $('ttl').textContent=K?'Build your Maglia charm keychain':'Build your Maglia charm bracelet';
+  $('intro').textContent=K?'Four Italian-style charm links on a swivel clasp with a key ring. Pick gold or silver, then drag or tap charms into the links. The total updates as you go.':'Italian-style charm links, 9 mm each. Pick your base, then drag or tap charms into the links. The ruler shows your size and the total updates as you go.';
+  $('bases').innerHTML=bases().map(b=>`<button class="base" data-b="${b.k}" aria-pressed="${S.base===b.k}"><svg aria-hidden="true"><use href="#link-${b.k}"/></svg><span><b>${b.t} · ${money((K?PRICE.kbase:PRICE.base)[b.k])}</b><small>${b.d}</small></span></button>`).join('')}
 function renderDrawer(){
-  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fin===S.fin));
+  document.querySelectorAll('.dhead .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fin===S.fin));
   const q=S.q.trim().toLowerCase();
   $('cats').innerHTML=[{k:'all',t:'All'},...CATS].map(c=>`<button class="chip" data-c="${c.k}" aria-pressed="${!q&&S.cat===c.k}">${esc(c.t)}</button>`).join('');
   $('spell').hidden=!(S.cat==='letters'&&!q);
@@ -481,26 +504,26 @@ function renderDrawer(){
 function renderMini(popAt){
   $('ms').innerHTML=S.items.map((it,i)=>{const c=it.t==='c'?byId[it.id]:null;
     return `<span data-i="${i}" style="--span:${c?c.span:1}">${c?`<img src="${imgOf(c,it.fin)}" alt=""${c.drop<1?` class="dr" style="--drop:${c.drop}"`:''}>`:linkSvg()}</span>`}).join('');
-  const n=L();$('mt').innerHTML=`<b>${fmt(sizeOf(n))}</b> · ${money(quote().total)}<br>${n} links`;
+  const n=L();$('mt').innerHTML=isK()?`<b>Keychain</b> · ${money(quote().total)}<br>4 links`:`<b>${fmt(sizeOf(n))}</b> · ${money(quote().total)}<br>${n} links`;
   const ms=$('ms');if(popAt!=null){const el=ms.children[popAt];if(el)ms.scrollLeft=el.offsetLeft-ms.clientWidth/2}
 }
 function render(popAt){renderStrip(popAt);renderBar();renderMeter();renderSum();renderMini(popAt);save()}
 // Order text that rides on the bracelet line item. The Codes line is what the supplier order script reads.
 function buildText(){
-  const base=BASES.find(b=>b.k===S.base),n=L(),Q=quote(),parts=[],cnt=new Map([[base.sku,1]]);let k=0,run=null;
+  const base=baseOf(),n=L(),Q=quote(),parts=[],cnt=new Map([[base.sku,1]]),K=isK();let k=0,run=null;
   S.items.forEach(it=>{const sp=spanOf(it),a=k+1;k+=sp;
     if(it.t==='p'){if(run&&run.e===a-1)run.e=k;else{run={a,e:k};parts.push(run)}return}
     run=null;const c=byId[it.id],sku=c.f[it.fin].sku;cnt.set(sku,(cnt.get(sku)||0)+1);
     parts.push(`${a}${sp>1?'-'+k:''} ${c.name} ${it.fin==='g'?'gold':'silver'}`)});
-  cnt.set('JCT',1);
-  return [`${base.t} base, ${n} links, ${fmt(sizeOf(n))} (wrist ${fmt(sizeOf(n)-EASE)})`,
+  if(!K)cnt.set('JCT',1);
+  return [K?`${base.t} charm keychain, 4 links`:`${base.t} base, ${n} links, ${fmt(sizeOf(n))} (wrist ${fmt(sizeOf(n)-EASE)})`,
     'Order: '+parts.map(p=>typeof p==='string'?p:`${p.a}${p.e>p.a?'-'+p.e:''} plain`).join(' | '),
-    spares()?`Spare plain links in box: ${spares()}`:'',Q.b?`Bundle: ${Q.b.n} (${Q.b.code})`:'',`Box: ${boxOf(Q.n)}`,
+    spares()?`Spare plain links in box: ${spares()}`:'',Q.b?`Bundle: ${Q.b.n} (${Q.b.code})`:'',`Box: ${K?'paper box':boxOf(Q.n)}`,
     `Sold-out policy accepted: yes (sold-out v1, ${new Date().toISOString().slice(0,16).replace('T',' ')} UTC)`,
     'Codes: '+[...cnt].map(([s,q])=>`${s} x${q}`).join(', ')].filter(Boolean).join('\n')}
-function cartLines(){const base=BASES.find(b=>b.k===S.base),m=new Map();
+function cartLines(){const base=baseOf(),m=new Map();
   S.items.forEach(it=>{if(it.t!=='c')return;const c=byId[it.id],sku=c.f[it.fin].sku,v=m.get(sku);if(v)v.qty++;else m.set(sku,{cat:c.cat,sku,qty:1})});
-  return [{cat:'bracelet',sku:base.sku,qty:1,build:buildText()},...m.values()]}
+  return [{cat:isK()?'keychain':'bracelet',sku:base.sku,qty:1,build:buildText()},...m.values()]}
 const SHOP='https://www.jsfwatch.com';
 let cartBusy=false;
 window.addEventListener('message',e=>{if(e.origin!==SHOP&&e.origin!=='https://jsfwatch.com')return;const d=e.data||{};
@@ -513,13 +536,14 @@ $('mini').onclick=e=>{if(e.target.id!=='mtop')$('mtop').click()};
 
 // events
 $('bases').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;snap();S.base=b.dataset.b;S.fin=S.base==='s'?'s':'g';renderBases();renderDrawer();render()};
+$('kind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||!switchKind(b.dataset.k))return;S.fin=S.base==='s'?'s':'g';renderBases();renderDrawer();render();toast(isK()?'Keychain: 4 links on a clasp and key ring. Tap charms to fill them.':'Back to your bracelet')};
 $('strip').onclick=e=>{const b=e.target.closest('.slot');if(!b)return;const i=+b.dataset.i;S.sel=S.sel===i?null:i;renderStrip();renderBar()};
 $('selbtns').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='l')move(-1);if(a==='r')move(1);if(a==='x')removeSel();if(a==='d'){S.sel=null;renderStrip();renderBar()}};
 $('plus').onclick=addLink;$('minus').onclick=dropLink;$('undo').onclick=undo;
 $('meter').onclick=e=>{const c=e.target.closest('[data-s]');if(c){const n=linksFor(+c.dataset.s+EASE);S.target=S.target===n?null:n;renderMeter();save();return}
-  const kp=e.target.closest('[data-keep]');if(kp){S.keep=kp.dataset.keep;renderBar();renderMeter();save();toast(S.keep==='end'?'Charms now add a link, plain links slide to the end':'Charms now swap out plain links, they ship as spares');return}
+  const kp=e.target.closest('[data-keep]');if(kp){S.keep=kp.dataset.keep;renderBar();renderMeter();save();toast(KP()==='end'?'Charms now add a link, plain links slide to the end':'Charms now swap out plain links, they ship as spares');return}
   if(e.target.closest('[data-fit]'))fitTo(S.target)};
-document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-fin]');if(!b)return;S.fin=b.dataset.fin;renderDrawer();save()};
+document.querySelector('.dhead .seg').onclick=e=>{const b=e.target.closest('[data-fin]');if(!b)return;S.fin=b.dataset.fin;renderDrawer();save()};
 $('cats').onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;S.cat=c.dataset.c;S.q='';$('q').value='';renderDrawer();save()};
 $('q').oninput=e=>{S.q=e.target.value;renderDrawer()};
 $('grid').onclick=e=>{const t=e.target.closest('.tile');if(t)place(t.dataset.id)};
@@ -528,14 +552,14 @@ $('spellgo').onclick=()=>{const w=$('word').value.toUpperCase().replace(/[^A-Z]/
   for(const ch of w){const c=CHARMS.find(x=>x.cat==='letters'&&x.name==='Letter '+ch);if(!c||!place(c.id,{chain:true,quiet:true}))break;n++}
   if(S.sel!=null&&S.sel>=S.items.length)S.sel=null;renderStrip();renderBar();toast(`Placed ${n} letter${n===1?'':'s'}: ${w.slice(0,n)}`)};
 $('word').onkeydown=e=>{if(e.key==='Enter')$('spellgo').click()};
-$('clear').onclick=()=>{snap();const k=(S.keep==='end'?plainCount():Math.min(STOCK,L()))||STOCK;S.items=Array.from({length:k},plain);S.sel=null;render();toast('Charms cleared')};
+$('clear').onclick=()=>{snap();const k=(KP()==='end'?plainCount():Math.min(STOCK,L()))||STOCK;S.items=Array.from({length:k},plain);S.sel=null;render();toast('Charms cleared')};
 $('clearall').onclick=()=>{snap();fresh();S.target=null;render();toast('All cleared. Undo brings it back.')};
-$('reset').onclick=()=>{snap();fresh();S.target=null;render();toast('Back to a plain 18-link bracelet. Undo brings it back.')};
+$('reset').onclick=()=>{snap();fresh();S.target=null;render();toast(isK()?'Back to a plain 4-link keychain. Undo brings it back.':'Back to a plain 18-link bracelet. Undo brings it back.')};
 const syncAgree=()=>{$('cart').classList.toggle('off',!$('agree').checked);if($('agree').checked)$('policy').classList.remove('need')};$('agree').onchange=syncAgree;syncAgree();
 $('cart').onclick=()=>{if(cartBusy)return;
   if(!$('agree').checked){const pl=$('policy');pl.classList.remove('need');void pl.offsetWidth;pl.classList.add('need');pl.scrollIntoView({block:'center',behavior:'smooth'});toast('Please check the sold-out policy box first.');return}
   if(window.parent===window){location.href=SHOP+'/charm-builder';return}
-  const lines=cartLines(),Q=quote();cartBusy=true;$('cart').disabled=true;toast('Adding your bracelet to the cart…');
+  const lines=cartLines(),Q=quote();cartBusy=true;$('cart').disabled=true;toast(`Adding your ${noun()} to the cart…`);
   window.parent.postMessage({type:'jsf-maglia-cart',lines,code:Q.b?Q.b.code:''},'*');
   setTimeout(()=>{if(cartBusy){cartBusy=false;$('cart').disabled=false}},20000)};
 $('sum').addEventListener('click',async e=>{const b=e.target.closest('[data-code]');if(!b)return;
@@ -577,6 +601,8 @@ const HELP={
  size:['Get the size right',`<p>Each link is about ¼", so the bracelet grows as you add links. The ruler shows the finished length.</p><p>Pick <b>your wrist size</b> and we add ½" so it moves comfortably, then tell you how many links to add or take away.</p><p>To measure, wrap a soft tape or a strip of paper snug around your wrist bone.</p>`],
  keep:['What happens to plain links',`<ul><li><b>Moves to the end:</b> the charm adds a link, so the bracelet gets about ¼" longer with each charm.</li><li><b>Ships as a spare:</b> the charm replaces a plain link so the size stays put, and the plain link comes in the box for later.</li></ul><p>Either way you keep every link, and the tool in the box lets you swap them any time.</p>`],
  charms:['Choose your charms',`<ul><li>Switch between <b>Gold</b> and <b>Silver</b> charms at the top. Every tile shows its price.</li><li>Browse by category or search, like "heart" or "June".</li><li><b>Spell a name</b> drops letter charms in order, starting at the selected link.</li><li>Dangles hang below the bracelet. The Double Engravable takes two links.</li></ul>`],
+ kbase:['Pick your keychain',`<p>The Maglia keychain has <b>4 plain Italian-style links</b> between a swivel lobster clasp and a 1¼" split key ring. Clip it to a bag strap, belt loop or lanyard, or hang your keys on it.</p><ul><li><b>Silver:</b> polished stainless steel</li><li><b>Gold:</b> 18K gold PVD plating over stainless steel</li></ul><p>Gold or silver charms work on either one.</p>`],
+ kbuild:['Your keychain',`<p>Your total updates as you go. Put <b>3 or more charms</b> on it for <b>L'Inizio</b>, 10% off the whole keychain. Your code shows here once you earn it; copy it into the promo code box at checkout.</p><p>Each charm swaps out a plain link, and the plain links come in the box as spares. It ships in our blue gift box.</p><p><b>Add to cart</b> sends your exact link order, so we build it just like this. Shipping is added at checkout.</p><p>Charms can sell out, so you'll check a box to accept our <b>sold-out policy</b> first.</p>`],
  build:['Your build and bundles',`<p>Your total updates as you go. The more charms, the more you save on the whole bracelet:</p><ul><li><b>L'Inizio:</b> 3+ charms, 10% off</li><li><b>La Storia:</b> 6+ charms, 15% off</li><li><b>Il Completo:</b> 12+ charms, 20% off</li></ul><p>Every bracelet comes in our blue gift box. With 6 or more charms it ships in our marble keepsake case instead, velvet lined with a latch.</p><p>Once you earn one, your code shows here. Copy it into the promo code box at checkout.</p><p><b>Add to cart</b> sends your exact link order with the bracelet, so we build it just like this. Shipping is added at checkout.</p><p>Charms can sell out, so you'll check a box to accept our <b>sold-out policy</b> first: if one does, you choose between a refund for that charm or canceling the order.</p>`]
 };
 const TOUR=[['base','.top .bases'],['place','#tray'],['size','#meter'],['charms','.lower>.panel'],['build','.panel.sum']];
@@ -588,7 +614,7 @@ function placePop(r){
   let top=r.bottom+10;if(top+h>vh-8&&r.top-h-10>8)top=r.top-h-10;top=Math.max(8,Math.min(top,vh-h-8));
   pop.style.left=Math.max(12,Math.min(r.left+r.width/2-w/2,vw-w-12))+'px';pop.style.top=top+'px'}
 function showPop(k,anchor,nav){
-  const [t,body]=HELP[k];pop.hidden=false;
+  const [t,body]=HELP[isK()&&HELP['k'+k]?'k'+k:k];pop.hidden=false;
   pop.innerHTML=`<button class="x" type="button" aria-label="Close help">×</button><h3>${t}</h3>${body}`+(nav||'');
   if(popFor)popFor.setAttribute('aria-expanded','false');popFor=anchor.classList.contains('info')?anchor:null;if(popFor)popFor.setAttribute('aria-expanded','true');
   placePop(anchor.getBoundingClientRect());requestAnimationFrame(()=>pop.classList.add('on'));
@@ -597,10 +623,11 @@ function hidePop(){pop.classList.remove('on');pop.hidden=true;if(popFor){popFor.
   if(spotEl)spotEl.classList.remove('spot');spotEl=null;if(tourAt>=0){tourAt=-1;try{localStorage.setItem('jsf-maglia-tour','1')}catch(_){}}}
 function tour(i){
   if(i<0||i>=TOUR.length)return hidePop();
-  tourAt=i;const [k,sel]=TOUR[i],el=document.querySelector(sel);
+  const TL=isK()?TOUR.filter(x=>x[0]!=='size'):TOUR;if(i>=TL.length)return hidePop();
+  tourAt=i;const [k,sel]=TL[i],el=document.querySelector(sel);
   if(spotEl)spotEl.classList.remove('spot');spotEl=el;el.classList.add('spot');
   el.scrollIntoView({block:el.offsetHeight>innerHeight*.6?'start':'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-  const nav=`<div class="nav"><small>${i+1} of ${TOUR.length}</small><span style="display:flex;gap:6px">${i?'<button type="button" data-tour="-1">Back</button>':'<button type="button" data-tour="x">Skip</button>'}<button type="button" class="go" data-tour="1">${i<TOUR.length-1?'Next':'Start building'}</button></span></div>`;
+  const nav=`<div class="nav"><small>${i+1} of ${TL.length}</small><span style="display:flex;gap:6px">${i?'<button type="button" data-tour="-1">Back</button>':'<button type="button" data-tour="x">Skip</button>'}<button type="button" class="go" data-tour="1">${i<TL.length-1?'Next':'Start building'}</button></span></div>`;
   pop.classList.remove('on');setTimeout(()=>{if(tourAt===i)showPop(k,el,nav)},380)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-help]');
@@ -615,9 +642,9 @@ addEventListener('scroll',()=>{if(pop.hidden||tourAt>=0||!popFor)return;const r=
 addEventListener('resize',()=>{if(!pop.hidden){const a=spotEl||popFor;if(a)placePop(a.getBoundingClientRect())}});
 try{if(!localStorage.getItem('jsf-maglia-tour'))setTimeout(()=>{if(pop.hidden)tour(0)},900)}catch(_){}
 
-$('copy').onclick=async()=>{const base=BASES.find(b=>b.k===S.base);const Q=quote();const lines=[`Maglia charm bracelet, ${base.t} base (${base.sku}) ${money(Q.base)}`,`${L()} links, ${fmt(sizeOf(L()))}`,'Link order:'];
+$('copy').onclick=async()=>{const base=baseOf(),K=isK();const Q=quote();const lines=K?[`Maglia charm keychain, ${base.t} (${base.sku}) ${money(Q.base)}`,'4 links, swivel clasp and key ring','Link order:']:[`Maglia charm bracelet, ${base.t} base (${base.sku}) ${money(Q.base)}`,`${L()} links, ${fmt(sizeOf(L()))}`,'Link order:'];
   let k=0;S.items.forEach(it=>{const sp=spanOf(it);k+=sp;if(it.t==='c'){const c=byId[it.id];lines.push(`  ${k-sp+1}${sp>1?'-'+k:''}: ${c.name}, ${it.fin==='g'?'gold':'silver'} (${c.f[it.fin].sku}) ${money(priceOf(c,it.fin))}`)}});
-  if(spares())lines.push(`Spare plain links in box: ${spares()}`);lines.push(`Fits a ${fmt(sizeOf(L())-EASE)} wrist`);lines.push('Includes sizing tool');lines.push(Q.n>=KEEP?'Ships in the marble keepsake case':'Ships in the blue gift box');lines.push(`Subtotal ${money(Q.sub)}`);if(Q.b)lines.push(`${Q.b.n} bundle ${Q.b.off*100}% off with code ${Q.b.code}: -${money(Q.save)}`);lines.push(`Total ${money(Q.total)} plus shipping`);
+  if(spares())lines.push(`Spare plain links in box: ${spares()}`);if(!K){lines.push(`Fits a ${fmt(sizeOf(L())-EASE)} wrist`);lines.push('Includes sizing tool')}lines.push(!K&&Q.n>=KEEP?'Ships in the marble keepsake case':'Ships in the blue gift box');lines.push(`Subtotal ${money(Q.sub)}`);if(Q.b)lines.push(`${Q.b.n} bundle ${Q.b.off*100}% off with code ${Q.b.code}: -${money(Q.save)}`);lines.push(`Total ${money(Q.total)} plus shipping`);
   try{await navigator.clipboard.writeText(lines.join('\n'));toast('Build list copied')}catch(e){toast('Copy was blocked by the browser')}};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT/.test(document.activeElement.tagName)){e.preventDefault();undo()}
   if(e.key==='Delete'&&S.sel!=null&&document.activeElement.classList.contains('slot'))removeSel()});
@@ -656,13 +683,13 @@ function moveDrag(){
     if(DR.src.kind==='tile'){
       let i=rs.findIndex(r=>x>=r.left&&x<=r.right);
       if(i<0)i=x>rs[rs.length-1].right?S.items.length:x<rs[0].left?0:rs.reduce((b,r,k)=>Math.abs(r.left+r.width/2-x)<Math.abs(rs[b].left+rs[b].width/2-x)?k:b,0);
-      if(i>=S.items.length){if(L()+byId[DR.src.id].span>MAXL)lab='Bracelet is at the max';else{kids[kids.length-1].classList.add('ins-r');DR.t={type:'place',i};lab='Add to the end'}}
+      if(i>=S.items.length){if(L()+byId[DR.src.id].span>MAXL)lab=isK()?'Keychain is full, drop on a link':'Bracelet is at the max';else{kids[kids.length-1].classList.add('ins-r');DR.t={type:'place',i};lab='Add to the end'}}
       else{kids[i].classList.add('over');DR.t={type:'place',i};lab=S.items[i].t==='c'?'Swap this charm':`Link ${linkNo(i)}`}
     }else{
       let ins=rs.findIndex(r=>x<r.left+r.width/2);if(ins<0)ins=kids.length;
       if(ins<kids.length)kids[ins].classList.add('ins-l');else kids[kids.length-1].classList.add('ins-r');
       DR.t={type:'move',ins};lab=ins===DR.src.i||ins===DR.src.i+1?'Keep it here':'Move here'}
-  }else if(DR.src.kind==='slot'){const it=S.items[DR.src.i];DR.t={type:'remove'};g.classList.add('rm');lab=it.t==='c'?'Release to remove':'Release to box it as a spare'}
+  }else if(DR.src.kind==='slot'){const it=S.items[DR.src.i];DR.t={type:'remove'};g.classList.add('rm');lab=it.t==='c'?'Release to remove':isK()?'Keychains keep all 4 links':'Release to box it as a spare'}
   g.querySelector('.gl').textContent=lab;
 }
 function endDrag(cancel){
@@ -675,7 +702,7 @@ function endDrag(cancel){
   else if(d.t.type==='move'){const f=d.src.i,ins=d.t.ins;if(ins===f||ins===f+1)return;snap();const [it]=S.items.splice(f,1);const to=ins>f?ins-1:ins;S.items.splice(to,0,it);S.sel=null;render(to)}
   else if(d.t.type==='remove'){const i=d.src.i,it=S.items[i];
     if(it.t==='c'){const nm=byId[it.id].name;S.sel=i;removeSel();toast(`${nm} removed`)}
-    else{if(L()<=MINL)return toast('That is as small as it goes.');snap();S.items.splice(i,1);S.sel=null;render();toast('Plain link moved to the box as a spare')}}
+    else{if(L()<=MINL)return toast(isK()?'A keychain always has 4 links.':'That is as small as it goes.');snap();S.items.splice(i,1);S.sel=null;render();toast('Plain link moved to the box as a spare')}}
 }
 document.addEventListener('pointerdown',e=>{
   if(e.button>0||DR)return;
